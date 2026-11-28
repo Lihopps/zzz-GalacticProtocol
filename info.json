@@ -1,0 +1,14 @@
+{
+	"name": "zzz-GalacticProtocol",
+	"version": "0.0.1",
+	"title": "Galactic Protocol",
+	"author": "Lihops",
+	"dependencies": [
+		"base >= 2.1.0",
+		"space-age>=2.1.0",
+		"0-GPWrapper >= 0.0.1",
+		"visible-planets >= 1.8.2"
+	],
+	"description": "Wrapper",
+	"factorio_version": "2.1"
+}

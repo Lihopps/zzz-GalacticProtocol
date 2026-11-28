@@ -1,0 +1,48 @@
+{
+  "kind": "star",
+  "seed": 2,
+  "order": [
+    "corona",
+    "rays",
+    "surface",
+    "spots"
+  ],
+  "files": {
+    "corona": "corona.png",
+    "rays": "rays.png",
+    "surface": "surface.png",
+    "spots": "spots.png"
+  },
+  "planet_px": 512,
+  "canvas_px": 512,
+  "disc_fraction": 0.24240684055476797,
+  "note": "Tous les calques ont la m\u00eame taille (canvas) : scale 1.0, shift {0,0}.",
+  "params": {
+    "off": [
+      95.60342718892494,
+      94.78274870593494,
+      5.655136772680869
+    ],
+    "cell_scale": 7.424359975794609,
+    "mottle_scale": 2.9696984293812294,
+    "spot_off": [
+      73.59699890685233,
+      66.9730401440221,
+      30.813645758914422
+    ],
+    "spot_scale": 2.2059441656784626,
+    "spot_thr": 0.628544138691267,
+    "corona_seed": 58.12040171120031,
+    "corona_lumpy": 0.2895957175637014,
+    "rays": {
+      "lines": 2,
+      "base_angle": 2.0058168653173505,
+      "width": 0.022447702760988154,
+      "strengths": [
+        1.0,
+        0.758073230821236,
+        0.40181349061339416
+      ]
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "seed": 5,
+  "territories": 4,
+  "files": {
+    "territory_1": "territory_1.png",
+    "territory_2": "territory_2.png",
+    "territory_3": "territory_3.png",
+    "territory_4": "territory_4.png",
+    "ocean": "ocean.png",
+    "atmosphere": "atmosphere.png",
+    "rings": "rings.png"
+  },
+  "planet_px": 512,
+  "ring_px": 854,
+  "note": "Tous les calques ont la m\u00eame \u00e9chelle px/unit\u00e9 : scale identique (1.0) dans icons, centr\u00e9s (shift {0,0}).",
+  "params": {
+    "sea_level": 0.5320720393400499,
+    "relief": 0.6679235787918866,
+    "land": {
+      "offset": [
+        62.29016948897019,
+        74.17869892607294,
+        79.51935655656966
+      ],
+      "scale": 2.336695312154755,
+      "detail": 7.959594298959723,
+      "rough": 0.6106789995998501
+    },
+    "patches": [
+      {
+        "offset": [
+          2.9005228283614737,
+          46.56226543781054,
+          94.33567169983137
+        ],
+        "scale": 1.254282187195847,
+        "detail": 4.0,
+        "rough": 0.5,
+        "thr": 0.5,
+        "lo": 0.3,
+        "hi": 0.95
+      },
+      {
+        "offset": [
+          27.94823660111103,
+          91.63453718085519,
+          76.57254516291417
+        ],
+        "scale": 0.9915250548296459,
+        "detail": 4.0,
+        "rough": 0.5,
+        "thr": 0.5337717593144964,
+        "lo": 0.22081511275983548,
+        "hi": 0.9234905040932233
+      },
+      {
+        "offset": [
+          12.669923255026971,
+          0.1774862202534644,
+          87.14047447242821
+        ],
+        "scale": 1.0513476589941415,
+        "detail": 4.0,
+        "rough": 0.5,
+        "thr": 0.48723849353797855,
+        "lo": 0.34736316632388875,
+        "hi": 0.9744815530873604
+      }
+    ],
+    "ring": {
+      "tilt": 0.3753,
+      "roll": -0.3096,
+      "inner": 1.3316,
+      "outer": 1.8222,
+      "freq": 25.2623,
+      "noise_y": 21.673
+    }
+  }
+}

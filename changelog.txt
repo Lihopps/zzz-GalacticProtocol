@@ -1,0 +1,5 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.1.3
+Date: 16. 11. 2024
+  Changes:
+    - Debug tools. Uncomment includes from data-final-fixes.lua.

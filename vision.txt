@@ -1,0 +1,116 @@
+le but crafter XX item
+
+un univers de X system avec planete fini pour pousser a l'explo
+les planete de la commu
++planete/lune custom avec mixage de toutes les planetes possible (vanilla+commu)
+
+la progression des planetes ne doit pas influer sur la progression "vanilla"
+
+la decouverte des planetes se fait via un system custom (meme vanilla ?=>oui)
+    nouveau entity
+        data system (pour planete/lune)    space-science + ???
+        data intersta (pour nouveau system)   data-systeme + ???
+
+    produit ddes item qui se spoiled pour declencher le script
+    a chaque spoile -> random
+        decouvre une planete/lune/system relié au system actuel
+        lors de la décourverte trigger la science de découverte...libere le techtree pour la force
+    si tout decouvert => point perdu
+    a chaque nouveau system complique la recherche
+
+system de favoris pour les planetes
+
+
+
+
+
+gaz dans planets gazeuse :
+    ammoniac
+    eau
+    hyrogene
+    helium
+    hyrogene métallique
+    neon
+
+metaux:
+    silicium
+    aluminium
+    magnésium
+    or
+    holmium (rare)
+
+plant ?
+    integrer le bois ?
+    plant spéciale qui fait du lub ?
+
+robot plus fort into robot controlable  ?
+
+recolte plasma autour des soleils = reacteur voyage interstellaire trés, trés puissant 
+etoile : eruption solaire cyclique, recette spéciale
+
+faire des base autour des geantes => donc boucle de rafinerie/extracteur  ? gros container ?
+
+whormhole ? (connection hidden,lenth =1000)
+
+
+
+
+
+
+
+silospatial= rocket silo + aquilo + gleba + vulca
+megathruster= 
+siloplasma=
+pipeplasma=
+
+
+molten titane = titane ore + crystal + calcite    star
+??? = molten titane + ???
+titane plate = molten titane + promethium         fonderie in space
+piece de titane = titane plate + carbone fiber    electromagnet
+miroir = crystal + supercond + lithium plate      star
+
+*energy absor= supercapa + miroir + panneaux + item_mod_2           electro in space
+*trailli=tung plate + piece de titane + item_mod_1                  fond on planete
+sol de dyson sphere=1*sol platform + 1*trailli + 2*energy absor     assem 
+
+
+trois branches en parallele
+    industrie geantes
+        harvester gather giant gas fluid
+
+
+    industrie star
+        harvester gather  plasma
+        star factory
+        
+    industrie asteroid
+        spawn promethium  
+
+
+hydrogene  => rocket fuel
+hydrogene  => meilleur atomic
+hydrogene  => tile pour crystaux
+hydrogene  => better coal liquefaction
+
+
+helium (dans cryo plant) => (stop le spoilage) => redespoil dans four
+eau+helium+charbon+barrel= cellule de respiration
+
+
+tech (quand )
+
+tech qui ajoute de la récup harvesting + ajoute au harvester  1 a 6 + inf tout
+
+si tire de rocket => reset le chest
+
+
+
+idee recompense
+    armur avec resistance hazard
+    exoskelett op
+    generateur op
+    shield op
+    robotport op
+    arme op
+    magazin inf pas possible donc faire tres grand
