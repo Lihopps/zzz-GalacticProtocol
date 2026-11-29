@@ -36,8 +36,52 @@ function star.generate(name, sun_size, position,gen)
     
     etoile.custom_tooltip_fields=describe.generate_space({},etoile.asteroid_spawn_definitions)
     etoile=stg.star_graphics(gen,etoile,sun_size)
-    table.insert(gp_star_list,etoile.name)
+    --table.insert(gp_star_list,etoile.name)
+    gp_star_list[etoile.name]=true
     return etoile
 end
+
+
+function star.transform(star_name)
+    local dyson_base=table.deepcopy(data.raw["space-location"]["gpstar-"..star_name])
+    data.raw["space-location"]["gpstar-"..star_name]=nil
+    dyson_base.type="planet"
+    dyson_base.fly_condition = false
+    dyson_base.surface_properties= {
+        gravity = 1,
+        pressure = 0,
+        ["magnetic-field"] = 100,
+        ["robot-energy-usage"] = 10, --normalement ce calcul
+        ["solar-power"] = dyson_base.solar_power_in_space,
+        ["day-night-cycle"] = 0,
+    }
+    dyson_base.gp_flags_hazard ={"no_oxygen","sun"}
+    dyson_base.map_gen_settings={
+        autoplace_controls={},
+        autoplace_settings={
+            tile={
+                settings={
+                    ["gp-dyson-part"]={},
+                    ["gp-empty-space-inner"]={}
+                }
+            }
+        },
+    }
+    dyson_base.force_scale=400
+
+
+
+    dyson_base.custom_tooltip_fields=dyson_base.custom_tooltip_fields or {}
+    table.insert(dyson_base.custom_tooltip_fields, {
+        name = { "star.hazard" },
+        value = {"",{"hazard.no_oxygen"},{"hazard.sun"}}
+    })
+    table.insert(dyson_base.custom_tooltip_fields, {
+        name = { "surface-property-name.dyson_site" },
+        value = "[virtual-signal=signal-check]"
+    })
+    data:extend({dyson_base})
+end
+
 
 return star

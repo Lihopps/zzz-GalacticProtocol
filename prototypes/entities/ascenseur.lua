@@ -1,7 +1,7 @@
-local sounds = require("__base__/prototypes/entity/sounds")
+local sounds  = require("__base__/prototypes/entity/sounds")
 
 local parts   = 1
-local payload = 100 * kg
+local payload = 1000 * kg
 local speed   = 50
 
 
@@ -10,7 +10,7 @@ local function div_min1(t, k, m) if t[k] then t[k] = math.max(1, math.floor(t[k]
 
 ---------------------------------------------------------------- nacelle (partie qui vole)
 local pod = table.deepcopy(data.raw["rocket-silo-rocket"]["rocket-silo-rocket"])
-pod.name = "orbital-elevator-pod"
+pod.name = "gp-orbital-elevator-pod"
 pod.rocket_sprite = {
   filename = "__base__/graphics/entity/cargo-pod/pod-static-detached.png",
   width = 78,
@@ -34,7 +34,7 @@ pod.rocket_smoke_top2_animation = nil
 pod.rocket_smoke_top3_animation = nil
 mul(pod, "engine_starting_speed", speed)
 mul(pod, "flying_speed", speed)
-mul(pod, "flying_acceleration", speed)
+mul(pod, "flying_acceleration", speed*4)
 mul(pod, "rising_speed", speed)
 
 local elevator_sprite = {
@@ -67,13 +67,15 @@ silo.fixed_recipe = "gp-orbital-elevator-part"
 silo.rocket_entity = "gp-orbital-elevator-pod"
 silo.collision_box = { { -6.20, -4.20 }, { 6.20, 4.20 } }
 silo.selection_box = { { -6.5, -4.5 }, { 6.5, 4.5 } }
-silo.rocket_parts_required = parts -- 3 au lieu de 50
+silo.rocket_parts_required = parts
 silo.launch_to_space_platforms = true
-silo.lift_weight = payload         -- à vérifier avec --dump-data
-silo.active_energy_usage = "2MW"
-div_min1(silo, "rocket_rising_delay", 0)
-div_min1(silo, "launch_wait_time", 0)
-div_min1(silo, "door_opening_speed", speed)
+silo.lift_weight = payload  
+--mul(silo, "launch_wait_time", 0)
+--mul(silo, "rocket_rising_delay", 0)
+--div_min1(silo, "door_opening_speed", speed)
+silo.rocket_rising_delay=1
+silo.launch_wait_time=1
+silo.door_opening_speed=100
 silo.arm_01_back_animation = nil
 silo.arm_02_right_animation = nil
 silo.arm_03_front_animation = nil
@@ -84,18 +86,30 @@ silo.clamps_on_sound = nil
 silo.clamps_off_sound = nil
 silo.alarm_sound = nil
 silo.can_launch_without_landing_pads = false
-silo.surface_conditions={
-  gravite={
-    min=10
+silo.surface_conditions =
+{
+  {
+    property = "gravity",
+    min = 5,
   }
 }
+silo.energy_source = --hight consumption
+    {
+      type = "electric",
+      usage_priority = "primary-input",
+      drain="500MW"
+    }
+silo.energy_usage = "100MW" --energy usage used when crafting the rocket
+silo.lamp_energy_usage = "0kW" --lamp at night
+silo.active_energy_usage = "1GW" --launch phase
 silo.base_day_sprite = elevator_sprite
 silo.base_front_sprite = elevator_sprite
 silo.shadow_sprite = {
   filename = "__zzz-GalacticProtocol__/graphics/entity/space-elevator/elevator_shadow.png",
-  width = 2673, height = 960,
+  width = 2673,
+  height = 960,
   scale = 0.25,
-  shift = {2.94, -1},
+  shift = { 2.94, -1 },
   draw_as_shadow = true,
 }
 silo.hole_sprite = nil
@@ -105,7 +119,7 @@ silo.rocket_shadow_overlay_sprite = nil
 silo.rocket_glow_overlay_sprite = nil
 silo.door_back_sprite = nil
 silo.door_front_sprite = nil
-silo.robot_door =nil
+silo.robot_door = nil
 silo.satellite_animation =
 {
   layers = {
@@ -116,7 +130,7 @@ silo.satellite_animation =
       width = 118,
       height = 164,
       animation_speed = 0.3,
-      shift = {4.5,-2.5},
+      shift = { 4.5, -2.5 },
       tint = { 1, 1, 1 },
       scale = 0.7,
       allow_forced_downscale = true
@@ -128,7 +142,7 @@ silo.satellite_animation =
       width = 118,
       height = 164,
       animation_speed = 0.3,
-      shift = {-4.5,-2.5},
+      shift = { -4.5, -2.5 },
       tint = { 1, 1, 1 },
       scale = 0.7,
       allow_forced_downscale = true
@@ -145,7 +159,8 @@ silo.graphics_set =
 
   }
 }
-
+silo.subgroup="space-interactors"
+silo.order="a[rocket-silo]-b[orbital-elevator]"
 
 
 
@@ -157,7 +172,7 @@ data:extend({
   {
     type = "item",
     name = "gp-orbital-elevator-part",
-    icon = "__base__/graphics/icons/rocket-silo.png",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/gp-orbital-elevator-part.png",
     icon_size = 64,
     hidden = true,
     stack_size = 5
@@ -165,18 +180,22 @@ data:extend({
   {
     type = "item",
     name = "gp-orbital-elevator",
-    icon = "__base__/graphics/icons/rocket-silo.png",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/orbital-elevator.png",
     icon_size = 64,
-    place_result="gp-orbital-elevator",
-    stack_size = 1
-    weight=10000*kg
+    subgroup="space-interactors",
+    order="a[rocket-silo]-b[orbital-elevator]",
+    place_result = "gp-orbital-elevator",
+    stack_size = 1,
+    weight = 10000 * kg
   },
   {
     type = "recipe",
     name = "gp-orbital-elevator",
     categories = { "crafting" },
     enabled = lihop_debug,
-    energy_required = 30, 
+    subgroup="space-interactors",
+    order="a[rocket-silo]-b[orbital-elevator]",
+    energy_required = 30,
     ingredients = {
       { type = "item", name = "steel-plate",        amount = 2 },
       { type = "item", name = "electronic-circuit", amount = 2 },
@@ -186,7 +205,7 @@ data:extend({
   {
     type = "recipe",
     name = "gp-orbital-elevator-part",
-    categories = { "orbital-elevator-building" },
+    categories = { "gp-orbital-elevator-building" },
     enabled = true,
     hidden = true,
     hide_from_player_crafting = true,
@@ -195,6 +214,6 @@ data:extend({
       { type = "item", name = "steel-plate",        amount = 2 },
       { type = "item", name = "electronic-circuit", amount = 2 },
     },
-    results = { { type = "item", name = "orbital-elevator-part", amount = 1 } }
+    results = { { type = "item", name = "gp-orbital-elevator-part", amount = 1 } }
   },
 })

@@ -106,6 +106,7 @@ local function on_cargo_pod_finished_ascending(e)
     -- if count > 0 then
     --     harvest_star_object(pod, inv)
     -- end
+    if not pod.cargo_pod_origin then return end
     if not pod.cargo_pod_origin.name=="gp-platform-rocket-silo" then return end
     if inv.get_contents()[1].name then
         -- ici mettre le test de la tech

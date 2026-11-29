@@ -1,4 +1,4 @@
-lihop_debug=false
+lihop_debug=true
 
 gp_slider_value={1/6,1/4,1/3,1/2,3/4,1,1+1/3,1+1/2,2,3,4,6}
 gp_gazeous_graphics=10

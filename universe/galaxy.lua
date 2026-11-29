@@ -3,6 +3,7 @@ local backers=require("base.backers")
 
 local util_math=require("util.math")
 local system=require("universe.system")
+local star=require("universe.star")
 local edge_creator=require("universe.edge")
 
 
@@ -70,8 +71,9 @@ function galaxy.generate_galaxy(seed)
     end
 
 
-
-
+    --generate dyson site
+    local dyson_site_name=names[galaxy_gen:random(1,#names)]
+    star.transform(dyson_site_name)
 
 
     helpers.write_file("galaxy.json",helpers.table_to_json(gal))

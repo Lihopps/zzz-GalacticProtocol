@@ -33,15 +33,32 @@ local function toogle_platform_hub(e)
 	return
 end
 
+local function on_surface_created(event)
+	game.print("created")
+	local surface=game.surfaces[event.surface_index]
+	if storage.mod_data.gp_star_list[surface.name] then
+		surface.create_global_electric_network()
+		surface.show_clouds=false
+		surface.always_day=true
+		local sprite=rendering.draw_sprite{
+			sprite="visible-planets-"..surface.name,
+			target={x=0,y=0},
+			surface=surface,
+			render_layer="zero",
+			x_scale=10,
+			y_scale=10
+		}
+	end
+end
 
 
 local surface={}
 
 
 surface.events={
-	
 	["toggle-PLANET"] = toogle_planet_visibility,
 	["toggle-platform-hub"] = toogle_platform_hub,
+	[defines.events.on_surface_created]=on_surface_created
 }
 
 return surface

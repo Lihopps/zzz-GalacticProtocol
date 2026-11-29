@@ -141,16 +141,16 @@ data:extend({
     type = "technology",
     name = "gp-space-limit",
     upgrade = true,
-    max_level = 10,
+    max_level = 9,
     show_levels_info = true,
     icon = "__space-age__/graphics/technology/space-platform-thruster.png",
     icon_size = 256,
     effects = {
       { type = "nothing", effect_description = { "technology-effect.space-limit" } },
     },
-    prerequisites = { "explosives", "military-2" }
+    prerequisites = { "explosives", "military-2" },
     unit = {
-      count_formula = "2^(L-6)*3000"
+      count_formula = "L*100000",
       time = 60,
       ingredients =
       {

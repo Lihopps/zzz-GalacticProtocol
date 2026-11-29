@@ -1,3 +1,4 @@
+local mod_gui = require("mod-gui")
 -- Nom des éléments GUI
 local BUTTON   = "orbit_hop_button"
 local FRAME    = "orbit_hop_frame"
@@ -51,21 +52,23 @@ end
 
 local function update_button(event)
     local player = game.get_player(event.player_index)
-    local top = player.gui.top
+    local flow = mod_gui.get_button_flow(player)--local top = player.gui.top
     local platform = get_orbiting_platform(player)
 
     if platform then
-        if not top[BUTTON] then
-            top.add {
-                type = "button",
+        if not flow[BUTTON] then
+            flow.add {
+                type = "sprite-button",
                 name = BUTTON,
-                caption = { "orbit-hop.button" },
+                style = "slot_button",
+                sprite = "virtual-signal/signal-orbit-hop",
+                --caption = { "orbit-hop.button" },
                 tooltip = { "orbit-hop.button-tooltip" },
                 --style = "tip_notice_button" -- retirer cette ligne si le style n'existe pas chez toi
             }
         end
     else
-        if top[BUTTON] then top[BUTTON].destroy() end
+        if flow[BUTTON] then flow[BUTTON].destroy() end
         close_frame(player)
     end
 end

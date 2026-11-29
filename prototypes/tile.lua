@@ -45,3 +45,41 @@ crystal_tile.transitions=nil
 crystal_tile.transitions_between_transitions=nil
 crystal_tile.walking_speed_modifier=nil
 data:extend({crystal_tile})
+
+
+local dyson_tile=table.deepcopy(data.raw.tile["space-platform-foundation"])
+dyson_tile.name="gp-dyson-part"
+dyson_tile.minable=nil
+dyson_tile.placeable_by={item="gp-dyson-part",count=1}
+dyson_tile.allows_being_covered=false
+dyson_tile.autoplace={
+    probability_expression="if(distance < 10, 2, 0)+if(distance > planet_size-2 , 2, 0)",
+    default_enabled=false
+}
+
+local empty_tile_inner=table.deepcopy(empty_tile)
+empty_tile_inner.name="gp-empty-space-inner"
+empty_tile_inner.autoplace = {
+        default_enabled=false,
+        probability_expression = "1"
+    }
+empty_tile_inner.layer_group = nil
+empty_tile_inner.collision_mask =
+    {
+        layers =
+        {
+            ground_tile = true,
+            water_tile = true,
+            resource = true,
+            floor = true,
+            item = true,
+            object = true,
+            player = true,
+            doodad = true,
+            out_of_map = true
+        },
+    }
+
+data:extend({dyson_tile,empty_tile_inner})
+
+

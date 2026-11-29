@@ -85,7 +85,7 @@ for _,name in pairs(gp_radioactive_items) do
   data.raw.item[name].custom_tooltip_fields=data.raw.item[name].custom_tooltip_fields or {}
   table.insert(data.raw.item[name].custom_tooltip_fields,{
     name={"hazard.radiation"},
-    value="[virtual-sgnal=signal-radioactivity]"
+    value={"[virtual-signal=signal-radioactivity]"}
   })
 
 end
@@ -93,6 +93,6 @@ for _,name in pairs(gp_radioactive_resources) do
   data.raw.resource[name].custom_tooltip_fields=data.raw.resource[name].custom_tooltip_fields or {}
   table.insert(data.raw.resource[name].custom_tooltip_fields,{
     name={"hazard.radiation"},
-    value="[virtual-sgnal=signal-radioactivity]"
+    value={"[virtual-signal=signal-radioactivity]"}
   })
 end

@@ -14,7 +14,7 @@ local function on_entity_build(e)
 	end
 	if (entity.name == "gp-harvester") then
         entity.recipe_locked=true
-	elseif (entity.name == "orbital-elevator") then
+	elseif (entity.name == "gp-orbital-elevator") then
 		local sp=rendering.draw_sprite{
 			sprite="gp-elevator-sprite",
 			target={type = "entity", entity = entity, offset = {0, -4.6}},

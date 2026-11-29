@@ -341,14 +341,16 @@ function surface.planet_size()
 
         map_settings.autoplace_settings.tile.settings["out-of-map"] = {}
         map_settings.autoplace_settings.tile.settings["gp-empty-space"] = {}
-        local planet_scale = magnitude_to_size(planet.magnitude)
+        local planet_scale = planet.force_scale or magnitude_to_size(planet.magnitude)
         --map_settings.property_expression_names["planet_size"] = planet_scale
         map_settings.autoplace_controls["planet_size"] = { size = planet_scale }
         if not planet.custom_tooltip_fields then planet.custom_tooltip_fields = {} end
-        table.insert(planet.custom_tooltip_fields, {
-            name = { "star.planet_size" },
-            value = tostring(planet_scale)
-        })
+        if not planet.force_scale then
+            table.insert(planet.custom_tooltip_fields, {
+                name = { "star.planet_size" },
+                value = tostring(planet_scale)
+            })
+        end
 
         if not map_settings.territory_settings then goto continue end
         local expr_name = map_settings.territory_settings.territory_index_expression

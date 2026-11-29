@@ -95,7 +95,7 @@ function star_factory.init()
         if f_name ~= "enemy" and f_name ~= "neutral" then
             if not storage.star[f_name] then storage.star[f_name] = {} end
             local index = 5
-            for _, name in pairs(storage.mod_data.gp_star_list) do
+            for name, _ in pairs(storage.mod_data.gp_star_list) do
                 local chest = surf.create_entity({ name = "gp-star-chest", position = { f_index, index }, force = f_name })
                 local radar = surf.create_entity({ name = "radar", position = { f_index + 5, index }, force = f_name })
                 radar.get_or_create_control_behavior().mode = defines.control_behavior.radar.mode.universe

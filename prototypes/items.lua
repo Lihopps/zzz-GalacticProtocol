@@ -5,8 +5,8 @@ data:extend({
     type = "sprite",
     name = "gp-hazard-fog-overlay",
     filename = "__zzz-GalacticProtocol__/graphics/terrain/gp-hazard-fog-overlay.png",
-    width = 256,
-    height = 256,
+    width = 1024,
+    height = 1024,
     flags = { "no-crop" },
   },
   {
@@ -25,6 +25,14 @@ data:extend({
     subgroup = "virtual-signal",
     order = "z[hazard]-b[fog]",
   },
+   {
+    type = "virtual-signal",
+    name = "signal-orbit-hop",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/signal-orbit-hop.png",
+    icon_size = 64,
+    subgroup = "virtual-signal",
+    order = "z[orbit-hop]",
+  },
 })
 
 data:extend({
@@ -38,7 +46,7 @@ data:extend({
     pick_sound = item_sounds.mechanical_large_inventory_pickup,
     drop_sound = item_sounds.mechanical_large_inventory_move,
     place_result = "gp-platform-rocket-silo",
-    weight = 1 * tons,
+    weight = 5 * tons,
     stack_size = 1
   },
   {
@@ -301,6 +309,14 @@ data:extend({
     icon = "__zzz-GalacticProtocol__/graphics/icons/gp-dyson-part.png",
     subgroup = "planets",
     order = "d",
+    place_as_tile={
+      result="gp-dyson-part",
+      condition_size=1,
+      condition={layers={
+
+      }},
+      tile_condition={"gp-empty-space-inner"}
+    },
     inventory_move_sound = item_sounds.mechanical_inventory_move,
     pick_sound = item_sounds.mechanical_inventory_pickup,
     drop_sound = item_sounds.mechanical_inventory_move,
@@ -350,7 +366,7 @@ data:extend({
     name = "gp-respirator-equipment",
     icon = "__zzz-GalacticProtocol__/graphics/icons/gp-respirator-equipment.png",
     subgroup = "military-equipment",
-    order="c",
+    order="cb",
     inventory_move_sound = item_sounds.mechanical_inventory_move,
     pick_sound = item_sounds.mechanical_inventory_pickup,
     drop_sound = item_sounds.mechanical_inventory_move,
@@ -368,6 +384,30 @@ data:extend({
     drop_sound = item_sounds.mechanical_inventory_move,
     stack_size = 5,
     place_as_equipment_result="gp-radiation-shield"
+  },
+  {
+    type = "item",
+    name = "gp-thermal-suit",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/gp-thermal-suit.png",
+    subgroup = "military-equipment",
+    order="ca",
+    inventory_move_sound = item_sounds.mechanical_inventory_move,
+    pick_sound = item_sounds.mechanical_inventory_pickup,
+    drop_sound = item_sounds.mechanical_inventory_move,
+    stack_size = 5,
+    place_as_equipment_result="gp-thermal-suit"
+  },
+  {
+    type = "item",
+    name = "gp-fog-lens",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/gp-fog-lens.png",
+    subgroup = "military-equipment",
+    order="cc",
+    inventory_move_sound = item_sounds.mechanical_inventory_move,
+    pick_sound = item_sounds.mechanical_inventory_pickup,
+    drop_sound = item_sounds.mechanical_inventory_move,
+    stack_size = 5,
+    place_as_equipment_result="gp-fog-lens"
   },
   {
     type = "item",

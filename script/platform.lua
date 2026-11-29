@@ -37,10 +37,8 @@ end
 
 local plateform={}
 
-
 plateform.events={
 	[defines.events.on_space_platform_changed_state]=on_space_platform_changed_state,
 }
-
 
 return plateform

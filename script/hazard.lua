@@ -1,4 +1,4 @@
- 
+local mod_gui = require("mod-gui")
 
 local CFG = {
   interval = 30,                       -- ticks entre deux vérifications
@@ -12,14 +12,14 @@ local CFG = {
   cold_speed_malus = 0.30,             -- -30 % vitesse de course
 
   fog_sprite = "gp-hazard-fog-overlay",
-  fog_tint = { r = 0.6, g = 0.6, b = 0.65, a = 0.6 },
-  fog_scale = 30,
+  fog_scale = 7,
+  fog_tint = { r = 0.6, g = 0.6, b = 0.65, a = 0.99 },
 
   dust_duration = 3 * 60 * 60,         -- 3 min
-  dust_min_delay = 10 * 60 * 60,       -- 10 min
+  dust_min_delay = 2 * 60 * 60,       -- 2 min
   dust_max_delay = 20 * 60 * 60,       -- 20 min
-  dust_warning = 10 * 60,              -- alerte 10 s avant
-  dust_speed_malus = 0.20,             -- -20 % vitesse des machines
+  dust_warning = 30 * 60,              -- alerte 10 s avant
+  dust_speed_malus = 0.50,             -- -20 % vitesse des machines
   dust_solar_factor = 0.5,             -- solaire à 50 %
 }
 
@@ -27,8 +27,27 @@ local CFG = {
 local EQUIP = {
   no_oxygen = "gp-respirator-equipment",
   radioactive = "gp-radiation-shield",
-  cold = "thermal-suit",
-  fog = "fog-lens",
+  cold = "gp-thermal-suit",
+  fog = "gp-fog-lens",
+}
+
+local HUD = {
+  frame = "hazard_frame",
+  btn_prefix = "hazard_btn_",
+  fallback_icon = "virtual-signal/signal-info", -- si une icône n'existe pas
+}
+
+-- Ordre d'affichage
+local HAZARD_ORDER = { "no_oxygen", "radioactive", "cold", "fog", "sun" }
+
+-- Icône de chaque hazard (virtual-signal à créer au data stage).
+-- Si le signal n'existe pas encore, l'icône de secours est utilisée.
+local HAZARD_ICON = {
+  no_oxygen   = "virtual-signal/signal-hazard-no-oxygen",
+  fog         = "virtual-signal/signal-hazard-fog",
+  radioactive = "virtual-signal/signal-radioactivity",
+  cold        = "virtual-signal/signal-thermometer-blue",
+  sun         = "virtual-signal/signal-thermometer-red",
 }
 
 -- ---------------------------------------------------------------------
@@ -80,7 +99,11 @@ local function equipment_set(character)
     for _, eq in pairs(grid.equipment) do
       -- Actif si : pas de buffer d'énergie (équipement passif)
       -- ou énergie restante > 0
-      if eq.max_energy == 0 or eq.energy > 0 then
+      local tmp=false
+      if eq.burner then
+        if eq.burner.heat>0 then tmp=true end
+      end
+      if (eq.max_energy == 0 or eq.energy > 0 or tmp)  then
         set[eq.name] = true
       end
     end
@@ -199,16 +222,28 @@ local function process_player(player)
   set_cold_slow(player, character, cold)
 
   -- Brouillard
-  set_fog(player, character, hz.fog and not eq[EQUIP.fog])
+  local dst = storage.dust[character.surface.index]
+  local storm_active = dst ~= nil and dst.active == true
+  set_fog(player, character,(hz.fog and storm_active and not eq[EQUIP.fog]) == true)
 end
 
 -- ---------------------------------------------------------------------
 -- Poussière (effet de surface)
 -- ---------------------------------------------------------------------
-
 local function schedule_dust(st)
   st.next = game.tick + math.random(CFG.dust_min_delay, CFG.dust_max_delay)
+  --game.print("next in :".. st.next-game.tick)
   st.warned = false
+end
+
+local function get_dust_state(surface)
+  local st = storage.dust[surface.index]
+  if not st then
+    st = {}
+    storage.dust[surface.index] = st
+    schedule_dust(st)
+  end
+  return st
 end
 
 local function add_machine_speed(surface, delta)
@@ -236,11 +271,16 @@ local function stop_dust(surface, st)
   surface.solar_power_multiplier = st.saved_solar or surface.solar_power_multiplier
   add_machine_speed(surface, CFG.dust_speed_malus)
   surface.print({ "hazard-message.dust-end" })
+  for name,player in pairs(game.players) do
+    if player.physical_surface==surface then
+      set_fog(player,player.character,false)
+    end
+  end
   schedule_dust(st)
 end
 
 local function process_dust(surface)
-  if not surface_hazards(surface).dust then return end
+  if not surface_hazards(surface).fog then return end
 
   local st = storage.dust[surface.index]
   if not st then
@@ -286,6 +326,214 @@ end
 -- Boucle principale et événements
 -- ---------------------------------------------------------------------
 
+commands.add_command("storm", { "command.storm-help" }, function(cmd)
+  local player = cmd.player_index and game.get_player(cmd.player_index)
+
+  local function reply(msg)
+    if player then player.print(msg) else game.print(msg) end
+  end
+
+  -- Réservé aux admins (en multijoueur)
+  if player and not player.admin then
+    reply({ "command.not-admin" })
+    return
+  end
+
+  -- Analyse des arguments
+  local args = {}
+  for word in (cmd.parameter or ""):gmatch("%S+") do
+    args[#args + 1] = word
+  end
+
+  local stopping = false
+  if args[1] == "stop" then
+    stopping = true
+    table.remove(args, 1)
+  end
+
+  -- Surface cible : argument sinon surface du joueur
+  local surface
+  if #args > 0 then
+    surface = game.get_surface(table.concat(args, " "))
+  elseif player then
+    surface = player.surface
+  end
+
+  if not surface then
+    reply({ "command.unknown-surface" })
+    return
+  end
+
+  if not surface_hazards(surface).fog then
+    reply({ "command.no-dust", surface.name })
+    return
+  end
+
+  local st = get_dust_state(surface)
+
+  if stopping then
+    if not st.active then
+      reply({ "command.not-active", surface.name })
+      return
+    end
+    stop_dust(surface, st)
+    return
+  end
+
+  if st.active then
+    reply({ "command.already-active", surface.name })
+    return
+  end
+
+  start_dust(surface, st)
+end)
+
+-- ---------------------------------------------------------------------
+-- >>>>>>>>>>>>>>>>  TEXTE DYNAMIQUE DES TOOLTIPS  <<<<<<<<<<<<<<<<<<<<<<
+-- Une fonction par hazard. Elle est appelée toutes les secondes.
+-- Retourne un LocalisedString (ex: {"hazard-gui.time-left", 42})
+-- ou nil pour ne rien ajouter sous la description.
+-- Arguments : player (LuaPlayer), surface (LuaSurface)
+-- ---------------------------------------------------------------------
+local DYNAMIC_INFO = {
+
+  no_oxygen = function(player, surface)
+    -- >>> ÉCRIS ICI les infos dynamiques pour no_oxygen <<<
+    return nil
+  end,
+
+  radioactive = function(player, surface)
+    -- >>> ÉCRIS ICI les infos dynamiques pour radioactive <<<
+    return nil
+  end,
+
+  cold = function(player, surface)
+    -- >>> ÉCRIS ICI les infos dynamiques pour cold <<<
+    return nil
+  end,
+
+  fog = function(player, surface)
+    -- >>> ÉCRIS ICI les infos dynamiques pour fog <<<
+    -- Exemple (temps avant la prochaine tempête, en secondes) :
+    local st = storage.dust[surface.index]
+    if st and not st.active and st.next then
+      return { "hazard.time-left", math.max(0, math.ceil((st.next - game.tick) / 60)) }
+    end
+    if st and st.active and st.ends then
+      return { "hazard.time-left-end", math.max(0, math.ceil((st.ends - game.tick) / 60)) }
+    end
+    return nil
+  end,
+
+  sun = function(player, surface)
+    -- >>> ÉCRIS ICI les infos dynamiques pour sun <<<
+    return nil
+  end,
+}
+-- ---------------------------------------------------------------------
+
+local function hazard_icon(h)
+  local path = HAZARD_ICON[h]
+  if path and helpers.is_valid_sprite_path(path) then return path end
+  return HUD.fallback_icon
+end
+
+local function hazard_tooltip(h, player, surface)
+  local tip = { "", { "hazard.title-" .. h } }
+  local fn = DYNAMIC_INFO[h]
+  local extra = fn and fn(player, surface)
+  if extra then
+    tip[#tip + 1] = "\n"
+    tip[#tip + 1] = extra
+  end
+  return tip
+end
+
+local function surface_hazard_list(surface)
+  local set = surface_hazards(surface)
+  local list = {}
+  for _, h in ipairs(HAZARD_ORDER) do
+    if set[h] then list[#list + 1] = h end
+  end
+  return list
+end
+
+local function update_hazard_gui(player)
+  local st = pstate(player)
+  local surface = player.surface
+  local list = surface_hazard_list(surface)
+  local root = mod_gui.get_button_flow(player) 
+  local frame = root[HUD.frame]
+
+  -- Aucun hazard sur cette surface : pas de HUD
+  if #list == 0 then
+    if frame then frame.destroy() end
+    st.hud_key, st.hud_sig = nil, nil
+    return
+  end
+
+  -- La liste des hazards a changé (changement de surface) : on reconstruit
+  local key = table.concat(list, ",")
+  if frame and st.hud_key ~= key then
+    frame.destroy()
+    frame = nil
+  end
+
+  if not frame then
+    frame = root.add{
+      type = "frame",
+      name = HUD.frame,
+      direction = "horizontal",
+    }
+    for _, h in ipairs(list) do
+      frame.add{
+        type = "sprite-button",
+        name = HUD.btn_prefix .. h,
+        style = "slot_button",
+        sprite = hazard_icon(h),
+      }
+    end
+    st.hud_key = key
+    st.hud_sig = {}
+  end
+
+  -- Mise à jour des tooltips, seulement si le contenu a changé
+  st.hud_sig = st.hud_sig or {}
+  for _, h in ipairs(list) do
+    local btn = frame[HUD.btn_prefix .. h]
+    if btn and btn.valid then
+      local tip = hazard_tooltip(h, player, surface)
+      local sig = serpent.line(tip)
+      if st.hud_sig[h] ~= sig then
+        btn.tooltip = tip
+        st.hud_sig[h] = sig
+      end
+    end
+  end
+end
+
+-- Rafraîchissement toutes les secondes
+local function update_hazard_gui_connected()
+  for _, player in pairs(game.connected_players) do
+    update_hazard_gui(player)
+  end
+end
+
+-- Mise à jour immédiate à la connexion et au changement de surface
+local function update_hazard_gui_all(e)
+  local p = game.get_player(e.player_index)
+  if p then update_hazard_gui(p) end
+end
+
+local function migrate_gui()
+  for _, player in pairs(game.players) do
+    local old = player.gui.top[HUD.frame]
+    if old then old.destroy() end
+    local pst = storage.players and storage.players[player.index]
+    if pst then pst.hud_key, pst.hud_sig = nil, nil end
+  end
+end
+
 local hazard={}
 
 function hazard.init()
@@ -294,17 +542,23 @@ end
 
 function hazard.on_configuration_changed()
     init_storage()
+    migrate_gui()
 end
 
 hazard.events={
     [defines.events.on_player_died]=on_player_died,
     [defines.events.on_player_respawned]=on_player_died,
     [defines.events.on_player_removed]=on_player_removed,
-    [defines.events.on_surface_deleted]=on_surface_deleted
+    [defines.events.on_surface_deleted]=on_surface_deleted,
+    [defines.events.on_player_created]=update_hazard_gui_all,
+    [defines.events.on_player_joined_game]=update_hazard_gui_all,
+    [defines.events.on_player_changed_surface]=update_hazard_gui_all
+
 }
 
 hazard.on_nth_tick = {
     [CFG.interval] = update_all,
+    [60]=update_hazard_gui_connected
 }
 
 return hazard
