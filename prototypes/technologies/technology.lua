@@ -76,7 +76,7 @@ data:extend({
     name = "gp-titanium-raffinage",
     type = "technology",
 
-    icon = "__space-age__/graphics/technology/space-platform-thruster.png",
+    icon = "__zzz-GalacticProtocol__/graphics/technology/gp-titanium-raffinage.png",
     icon_size = 256,
     effects =
     {
@@ -95,7 +95,7 @@ data:extend({
     name = "gp-crystal",
     type = "technology",
 
-    icon = "__space-age__/graphics/technology/space-platform-thruster.png",
+    icon = "__zzz-GalacticProtocol__/graphics/technology/crystal-seed.png",
     icon_size = 256,
     effects =
     {
@@ -114,7 +114,7 @@ data:extend({
     name = "gp-freezing",
     type = "technology",
 
-    icon = "__space-age__/graphics/technology/space-platform-thruster.png",
+    icon = "__zzz-GalacticProtocol__/graphics/technology/gp-freezing.png",
     icon_size = 256,
     effects =
     {
@@ -143,7 +143,7 @@ data:extend({
     upgrade = true,
     max_level = 9,
     show_levels_info = true,
-    icon = "__space-age__/graphics/technology/space-platform-thruster.png",
+    icons = util.technology_icon_constant_recipe_productivity("__zzz-GalacticProtocol__/graphics/technology/gp-orbital-elevator.png"),
     icon_size = 256,
     effects = {
       { type = "nothing", effect_description = { "technology-effect.space-limit" } },
@@ -162,5 +162,16 @@ data:extend({
         { "space-science-pack",      1 }
       },
     },
+  },
+  {
+    type = "technology",
+    name = "gp-dyson-building",
+    icon = "__zzz-GalacticProtocol__/graphics/technology/gp-dyson-sphere-realisation.png",
+    icon_size = 256,
+    effects = {
+      { type = "nothing", effect_description = { "technology-effect.victory" },icon = "__base__/graphics/icons/signal/signal-star.png", },
+    },
+    prerequisites = { "explosives", "military-2" },
+    research_trigger={type="scripted"}
   },
 })

@@ -1,3 +1,5 @@
+local TOTAL_DYSON_PART=502605-(502605*0.05)--5% d'erreur
+
 local function toogle_planet_visibility(e)
 	if e.selected_prototype then
 		if e.selected_prototype.base_type=="space-location" then
@@ -11,6 +13,9 @@ local function toogle_planet_visibility(e)
 					player.game_view_settings.show_surface_list=false
 					player.game_view_settings.show_surface_list=true
 					
+
+					game.print(surface.count_tiles_filtered{name="gp-dyson-part"})
+
 				end
 			end
 		end
@@ -34,7 +39,7 @@ local function toogle_platform_hub(e)
 end
 
 local function on_surface_created(event)
-	game.print("created")
+	--game.print("created")
 	local surface=game.surfaces[event.surface_index]
 	if storage.mod_data.gp_star_list[surface.name] then
 		surface.create_global_electric_network()
@@ -48,12 +53,30 @@ local function on_surface_created(event)
 			x_scale=10,
 			y_scale=10
 		}
+
 	end
 end
 
+local function check_for_victory()
+	local surf=game.surfaces[storage.mod_data.gp_dyson_site]
+	if not surf then return end
+	local build=surf.count_tiles_filtered{name="gp-dyson-part"}
+	--local rem=surf.count_tiles_filtered{name="gp-empty-space-inner"}
+	local percent=((build)/TOTAL_DYSON_PART)
+	local techno=game.forces["player"].technologies["gp-dyson-building"]
+	if percent>=1 then 
+		techno.researched=true
+		return
+	end
+	techno.saved_progress=percent
+	
+end
 
 local surface={}
 
+surface.on_nth_tick = {
+    [60]=check_for_victory
+}
 
 surface.events={
 	["toggle-PLANET"] = toogle_planet_visibility,

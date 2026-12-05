@@ -320,7 +320,7 @@ data:extend({
     inventory_move_sound = item_sounds.mechanical_inventory_move,
     pick_sound = item_sounds.mechanical_inventory_pickup,
     drop_sound = item_sounds.mechanical_inventory_move,
-    stack_size = 1,
+    stack_size = 4,
     weight = 1 * tons,
   },
    {
@@ -346,6 +346,7 @@ data:extend({
     pick_sound = item_sounds.mechanical_inventory_pickup,
     drop_sound = item_sounds.mechanical_inventory_move,
     stack_size = 50,
+    weight=10*kg,
     burnt_result="gp-oxygene-bottle-empty",
     fuel_categories={"gp-atmos"},
     fuel_value="300W"

@@ -49,9 +49,9 @@ function star.transform(star_name)
     dyson_base.fly_condition = false
     dyson_base.surface_properties= {
         gravity = 1,
-        pressure = 0,
+        pressure = 10,
         ["magnetic-field"] = 100,
-        ["robot-energy-usage"] = 10, --normalement ce calcul
+        ["robot-energy-usage"] = 1, --normalement ce calcul
         ["solar-power"] = dyson_base.solar_power_in_space,
         ["day-night-cycle"] = 0,
     }
@@ -81,6 +81,7 @@ function star.transform(star_name)
         value = "[virtual-signal=signal-check]"
     })
     data:extend({dyson_base})
+    gp_dyson_site=dyson_base.name
 end
 
 

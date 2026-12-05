@@ -1,4 +1,4 @@
-lihop_debug=true
+lihop_debug=false
 
 gp_slider_value={1/6,1/4,1/3,1/2,3/4,1,1+1/3,1+1/2,2,3,4,6}
 gp_gazeous_graphics=10
@@ -14,6 +14,7 @@ gp_solid_graphics=10
 
 gp_star_graphics=10
 gp_star_list={}
+gp_dyson_site=""
 gp_freezing_blacklist={}
 gp_radioactive_items={"uranium-ore", "uranium-235","uranium-238","uranium-fuel-cell","nuclear-fuel"}
 gp_radioactive_resources={"uranium-ore"}

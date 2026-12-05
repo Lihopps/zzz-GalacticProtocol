@@ -2,15 +2,14 @@ local handler = require("__core__.lualib.event_handler")
 
 handler.add_libraries({
 	require("script.main"),
+	require("script.victory"),
 	require("script.cargo"),
 	require("script.entity"),
 	require("script.platform"),
 	require("script.surface"),
 	require("script.hazard"),
-	require("script.cargo-switch"),
 	require("script.elevator"),
 	require("util.gprotocole")
-	
 })
 
 

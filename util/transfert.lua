@@ -57,6 +57,7 @@ local gp_data = {
   gp_solid_graphics = gp_solid_graphics,
   gp_star_graphics = gp_star_graphics,
   gp_star_list=gp_star_list,
+  gp_dyson_site=gp_dyson_site,
   gp_uranium_item=gp_uranium_item,
   star_recipe=star_recipe,
   star_ingredient=star_ingredient,

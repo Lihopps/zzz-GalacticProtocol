@@ -481,7 +481,7 @@ local function update_hazard_gui(player)
 
   if not frame then
     frame = root.add{
-      type = "frame",
+      type = "flow",
       name = HUD.frame,
       direction = "horizontal",
     }
@@ -491,6 +491,7 @@ local function update_hazard_gui(player)
         name = HUD.btn_prefix .. h,
         style = "slot_button",
         sprite = hazard_icon(h),
+        tags={equip=h}
       }
     end
     st.hud_key = key
@@ -534,6 +535,16 @@ local function migrate_gui()
   end
 end
 
+local function on_gui_click(event)
+    local element = event.element
+    if not (element and element.valid) then return end
+    local player = game.get_player(event.player_index)
+
+    if element.name:find(HUD.btn_prefix,1,true) then
+        player.open_factoriopedia_gui(prototypes.item[EQUIP[element.tags["equip"]]])
+    end
+end
+
 local hazard={}
 
 function hazard.init()
@@ -552,7 +563,8 @@ hazard.events={
     [defines.events.on_surface_deleted]=on_surface_deleted,
     [defines.events.on_player_created]=update_hazard_gui_all,
     [defines.events.on_player_joined_game]=update_hazard_gui_all,
-    [defines.events.on_player_changed_surface]=update_hazard_gui_all
+    [defines.events.on_player_changed_surface]=update_hazard_gui_all,
+    [defines.events.on_gui_click]=on_gui_click
 
 }
 
