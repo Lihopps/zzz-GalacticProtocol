@@ -70,9 +70,6 @@ silo.selection_box = { { -6.5, -4.5 }, { 6.5, 4.5 } }
 silo.rocket_parts_required = parts
 silo.launch_to_space_platforms = true
 silo.lift_weight = payload  
---mul(silo, "launch_wait_time", 0)
---mul(silo, "rocket_rising_delay", 0)
---div_min1(silo, "door_opening_speed", speed)
 silo.rocket_rising_delay=1
 silo.launch_wait_time=1
 silo.door_opening_speed=100
@@ -161,7 +158,7 @@ silo.graphics_set =
 }
 silo.subgroup="space-interactors"
 silo.order="a[rocket-silo]-b[orbital-elevator]"
-
+silo.module_slots=0
 
 
 data:extend({ pod, silo, elevator_sprite_top })

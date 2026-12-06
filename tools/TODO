@@ -1,6 +1,5 @@
 A faire avant release
-    rajouter promethium dans certaines recette
-    module e l'elevator a suppr
+    revoir recette + rajouter promethium dans certaines recette
     escription de la star factory
     faire bombe V2 qui reset la star factory
     fluid color
@@ -8,6 +7,7 @@ A faire avant release
     enemy tint (spitter/bitter/segmented) ??
     bottle dire que on peut les prendre avec le joueur
     respirator tooltips
+    image pour les recettes (eviter le double item icon)
     make sur le random a pas fait nimp
 
     achievement :
@@ -15,8 +15,8 @@ A faire avant release
         nb kilometre
         yson sphere
 
-    toutes la progression
-    revoir fin du jeu
+    toutes la progression (tech tree : refaire les liens avec prerequis)
+    revoir fin du jeu (destination secrete ?) 
 
 Pour la prochaine update
     integration des planete dde la comu
