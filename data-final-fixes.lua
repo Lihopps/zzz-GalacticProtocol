@@ -27,15 +27,7 @@ helpers.write_file("collected.json",helpers.table_to_json(gp_map_gen_collected))
 gp_asteroid_families = require("universe.asteroid_spawn").collect_asteroids()
 
 --suppresion de la starmap de base  TODO : geré les mods qui change la starmap
-if data.raw["utility-sprites"] and data.raw["utility-sprites"]["default"] then
-  data.raw["utility-sprites"]["default"]["starmap_star"].layers = {{
-      type = "sprite",
-      filename = "__core__/graphics/empty.png",
-      priority = "extra-high-no-scale",
-      size = 64,
-      
-    }}
-end
+require("universe.background")
 
 -- reset vanilla recipe and vanilla tech to vanilla version 2.1.22
 require("base.reset_to_vanilla")

@@ -54,7 +54,7 @@ data:extend({
     type = "recipe",
     name = "gp-advanced-oil-processing",
     categories = { "oil-processing" },
-    enabled = false,
+    enabled = lihop_debug,
     energy_required = 5,
     ingredients =
     {
@@ -81,7 +81,7 @@ data:extend({
     name = "gp-heavy-oil-cracking",
     categories = { "chemistry" },
     auto_recycle = false,
-    enabled = false,
+    enabled = lihop_debug,
     energy_required = 2,
     ingredients =
     {
@@ -110,7 +110,7 @@ data:extend({
     name = "gp-light-oil-cracking",
     categories = { "chemistry" },
     auto_recycle = false,
-    enabled = false,
+    enabled = lihop_debug,
     energy_required = 2,
     ingredients =
     {
@@ -153,7 +153,7 @@ data:extend({
 
     },
     allow_productivity = true,
-    icon = "__zzz-GalacticProtocol__/graphics/icons/harvesting.png",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/harvesting-s.png",
     crafting_machine_tint =
     {
       primary = { 142, 42, 181 },
@@ -229,7 +229,15 @@ data:extend({
     categories = { "chemistry" },
     energy_required = 5,
     main_product = "",
-    icon = "__zzz-GalacticProtocol__/graphics/icons/gp-heavy-oil-cracking.png",
+    surface_conditions =
+    {
+      {
+        property = "gravity",
+        min = 0,
+        max = 100
+      }
+    },
+    icon = "__zzz-GalacticProtocol__/graphics/icons/ammonia-cracking.png",
     ingredients =
     {
       { type = "fluid", name = "ammonia", amount = 20 },
@@ -247,7 +255,7 @@ data:extend({
     categories = { "chemistry" },
     energy_required = 6,
     main_product = "",
-    icon = "__zzz-GalacticProtocol__/graphics/icons/gp-heavy-oil-cracking.png",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/fluoroketone-recooling.png",
     allow_productivity = false,
     ingredients =
     {
@@ -265,12 +273,12 @@ data:extend({
     enabled = lihop_debug,
     categories = { "chemistry" },
     main_product = "",
-    icon = "__zzz-GalacticProtocol__/graphics/icons/gp-heavy-oil-cracking.png",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/titanium-slag-processing.png",
     energy_required = 6,
     ingredients =
     {
       { type = "item",  name = "gp-titanium-slag", amount = 10 },
-      { type = "fluid", name = "gp-helium",   amount = 5 },
+      { type = "fluid", name = "gp-helium-liquid",   amount = 5 },
     },
     results = {
       { type = "item",  name = "gp-titan-ore", amount = 3 },
@@ -316,7 +324,7 @@ data:extend({
     categories = { "chemistry" },
     energy_required = 6,
     main_product = "",
-    icon = "__zzz-GalacticProtocol__/graphics/icons/gp-heavy-oil-cracking.png",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/titanium-hybride-cryo.png",
     ingredients =
     {
       { type = "item",  name = "gp-titanium-plate", amount = 5 },
@@ -324,7 +332,7 @@ data:extend({
 
     },
     results = {
-      { type = "item",  name = "gp-titanium-hybride", amount = 5 },
+      { type = "item",  name = "gp-titanium-hybride", amount = 10 },
       { type = "fluid", name = "gp-hydrogen",         amount = 5, ignored_by_productivity = 5 },
     }
   },
@@ -426,7 +434,7 @@ data:extend({
     categories = { "centrifuging" },
     energy_required = 5,
     main_product = "",
-    icon = "__zzz-GalacticProtocol__/graphics/icons/gp-heavy-oil-cracking.png",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/crystal-dust-compaction.png",
     ingredients =
     {
       { type = "item", name = "gp-crystal-dust", amount = 10 },
@@ -570,6 +578,72 @@ data:extend({
       { type = "fluid", name = "gp-helium",     amount = 5, ignored_by_productivity = 5 },
     }
   },
+  {
+    name = "gp-plasma-pipe",
+    type = "recipe",
+    enabled = lihop_debug,
+    categories = { "electromagnetics" },
+    energy_required = 30,
+    ingredients =
+    {
+      { type = "item", name = "gp-photon-lattice", amount = 2 },
+      { type = "item", name = "gp-radiator-fin",   amount = 3 },
+      { type = "item", name = "gp-crystal-lens",   amount = 1 },
+      { type = "item", name = "gp-titanium-foil",  amount = 4 },
+      { type = "item", name = "gp-titanium-truss", amount = 2 },
+      { type = "item", name = "gp-crystal-wafer",  amount = 2 },
+      { type = "item", name = "supercapacitor",    amount = 1 },
+      { type = "item", name = "quantum-processor", amount = 1 },
+
+    },
+    results = {
+      { type = "item",  name = "gp-plasma-pipe", amount = 1 },
+    }
+  },
+  {
+    name = "gp-plasma-tank",
+    type = "recipe",
+    enabled = lihop_debug,
+    categories = { "electromagnetics" },
+    energy_required = 30,
+    ingredients =
+    {
+      { type = "item", name = "gp-photon-lattice", amount = 2 },
+      { type = "item", name = "gp-radiator-fin",   amount = 3 },
+      { type = "item", name = "gp-crystal-lens",   amount = 1 },
+      { type = "item", name = "gp-titanium-foil",  amount = 4 },
+      { type = "item", name = "gp-titanium-truss", amount = 2 },
+      { type = "item", name = "gp-crystal-wafer",  amount = 2 },
+      { type = "item", name = "supercapacitor",    amount = 1 },
+      { type = "item", name = "quantum-processor", amount = 1 },
+
+    },
+    results = {
+      { type = "item",  name = "gp-plasma-tank", amount = 1 },
+    }
+  },
+   {
+    name = "gp-plasma-thruster",
+    type = "recipe",
+    enabled = lihop_debug,
+    categories = { "electromagnetics" },
+    energy_required = 30,
+    ingredients =
+    {
+      { type = "item", name = "gp-photon-lattice", amount = 2 },
+      { type = "item", name = "gp-radiator-fin",   amount = 3 },
+      { type = "item", name = "gp-crystal-lens",   amount = 1 },
+      { type = "item", name = "gp-titanium-foil",  amount = 4 },
+      { type = "item", name = "gp-titanium-truss", amount = 2 },
+      { type = "item", name = "gp-crystal-wafer",  amount = 2 },
+      { type = "item", name = "supercapacitor",    amount = 1 },
+      { type = "item", name = "quantum-processor", amount = 1 },
+
+    },
+    results = {
+      { type = "item",  name = "gp-plasma-thruster", amount = 1 },
+    }
+  },
 })
 --------------------------------------------------------------------------------------------------------
 -------------------------------------------- STAR FACTORY ----------------------------------------------
@@ -666,22 +740,4 @@ data:extend({
       { type = "item", name = "gp-dyson-part", amount = 2 },
     }
   },
-  -- {
-  --   name = "gp-miroir",
-  --   type = "recipe",
-  --   enabled = lihop_debug,
-  --   gp_star_factory_recipe=true,
-  --   categories = { "star-factory-crafting" },
-  --   energy_required = 1,
-  --   ingredients =
-  --   {
-  --     { type = "item",  name = "gp-crystal",  amount = 10 },
-  --     { type = "item",  name = "superconductor",  amount = 2 },
-  --     { type = "item",  name = "lithium-plate",  amount = 5 },
-
-  --   },
-  --   results = {
-  --     { type = "item", name = "gp-miroir", amount = 1},
-  --   }
-  -- },
 })

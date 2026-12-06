@@ -126,11 +126,24 @@ function stg.star_graphics(gen,object,solar)
         vp_disable_planet_rotation(object.name)
     end
 
+   
+
     for _, layer in pairs(icons) do
         layer.scale = 64 / 512
     end
     object.icons = icons
 
+    if gen:random()<0.5 then
+        table.insert(data.raw["utility-sprites"]["default"]["starmap_star"].layers,{
+            type = "sprite",
+            filename = "__zzz-GalacticProtocol__/graphics/starmap/star/nebula_deep_hubble_"..tostring(547+index)..".png",
+            priority = "extra-high-no-scale",
+            size = 2048,
+            scale=math_util.map(gen:random(),0,1,0.4,1.3),
+            --tint={r=0.5,g=0.5,b=0.5,a=0.5},
+            shift = math_util.polar_to_cartesian(object.distance*32,object.orientation),
+        })
+    end
     return object
 end
 
@@ -181,6 +194,8 @@ function stg.gazeous_graphics(gen, object)
     for _, layer in pairs(icons) do
         layer.scale = 64 / 512
     end
+
+    
     object.icons = icons
 
     return object

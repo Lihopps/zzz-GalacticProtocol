@@ -308,5 +308,13 @@ function util_math.caesar_encrypt(text, shift)
     return table.concat(result)
 end
 
+function util_math.all_prerequisite(tech)
+  for name,prere in pairs(tech.prerequisites) do
+    if not prere.researched then
+      return false
+    end
+  end
+  return true
+end
 
 return util_math
