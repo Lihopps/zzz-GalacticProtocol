@@ -55,7 +55,7 @@ local function update_copy_icon(original_technology)
             technology.icons = data.raw["recipe"][effect.recipe].icons or define_icon(effect.recipe)
             technology.description=nil
             technology.localised_description=nil
-            technology.localised_name=data.raw["recipe"][effect.recipe].name
+            technology.localised_name=data.raw["recipe"][effect.recipe].localised_name or data.raw["recipe"][effect.recipe].name
             break
         end
     end

@@ -18,6 +18,23 @@ data:extend({
     requester_paste_multiplier = 1
   },
   {
+    name = "gp-platform-rocket-silo",
+    type = "recipe",
+    energy_required = 5,
+    enabled = lihop_debug,
+    subgroup = "space-interactors",
+    order = "a[rocket-silo]-b[platform-rocket-silo]",
+    categories = { "crafting" },
+    ingredients =
+    {
+      { type = "item", name = "low-density-structure", amount = 100 },
+      { type = "item", name = "solar-panel",           amount = 100 },
+      
+    },
+    results = { { type = "item", name = "gp-platform-rocket-silo", amount = 1 } },
+    requester_paste_multiplier = 1
+  },
+  {
     name = "gp-satellite-gas",
     type = "recipe",
     energy_required = 5,

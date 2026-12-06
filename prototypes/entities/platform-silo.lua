@@ -6,8 +6,8 @@ silo.rocket_entity = "gp-platform-rocket-silo-rocket"
 silo.minable = {mining_time = 1, result = "gp-platform-rocket-silo"}
 silo.rocket_parts_required = 20
 silo.corpse = nil
-silo.subgroup="space-interactors"
-silo.order="z-b[rocket-silo]"
+silo.subgroup = "space-interactors"
+silo.order = "a[rocket-silo]-b[platform-rocket-silo]"
 silo.dying_explosion = nil
 silo.launch_to_space_platforms=false
 silo.to_be_inserted_to_rocket_inventory_size = 1

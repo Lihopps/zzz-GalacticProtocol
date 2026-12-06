@@ -19,6 +19,11 @@ data.raw["technology"]["stellar-discovery-solar-system-edge"]=nil
 data.raw["technology"]["planet-discovery-shattered-planet"]=nil
 
 data.raw["technology"]["promethium-science-pack"]=nil
+data.raw["technology"]["promethium-science-pack-gp"].research_trigger = {
+      type = "scripted",
+      trigger_description = { "star.harvesting-promethium" }
+    }
+data.raw["technology"]["promethium-science-pack-gp"].unit=nil
 
 for type,_ in pairs(data.raw) do
     for name,proto in pairs(data.raw[type]) do

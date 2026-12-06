@@ -29,8 +29,8 @@ local function on_space_platform_changed_state(e)
                 end
                 return
             elseif storage.mod_data.space_location_info[spl].belt then
-                if util_math.all_prerequisite(platforme.force.technologies["promethium-science-pack"]) then
-                    platforme.force.script_trigger_research("promethium-science-pack")
+                if util_math.all_prerequisite(platforme.force.technologies["promethium-science-pack-gp"]) then
+                    platforme.force.script_trigger_research("promethium-science-pack-gp")
                 end
             elseif storage.mod_data.space_location_info[spl].star then
                 if util_math.all_prerequisite(platforme.force.technologies["gp-star-factory-1"]) then

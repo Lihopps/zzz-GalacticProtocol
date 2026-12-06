@@ -174,7 +174,8 @@ data:extend({
     name = "gp-orbital-elevator-part",
     icon = "__zzz-GalacticProtocol__/graphics/icons/gp-orbital-elevator-part.png",
     icon_size = 64,
-    hidden = true,
+    subgroup = "space-interactors",
+    order = "b[rocket-part]-a[orbital-elevator-part]",
     stack_size = 5
   },
   {
@@ -206,8 +207,9 @@ data:extend({
     type = "recipe",
     name = "gp-orbital-elevator-part",
     categories = { "gp-orbital-elevator-building" },
-    enabled = true,
-    hidden = true,
+    enabled = lihop_debug,
+    subgroup = "space-interactors",
+    order = "b[rocket-part]-a[orbital-elevator-part]",
     hide_from_player_crafting = true,
     energy_required = 1 / speed, -- speed = settings.startup["oe-speed-multiplier"].value
     ingredients = {

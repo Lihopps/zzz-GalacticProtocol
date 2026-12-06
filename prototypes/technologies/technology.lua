@@ -27,6 +27,34 @@ data:extend({
     }
   },
   {
+    name = "gp-platform-silo", --gp-disco
+    type = "technology",
+    icon = "__zzz-GalacticProtocol__/graphics/technology/gp-disco.png",
+    icon_size = 256,
+    essential = true,
+    effects =
+    {
+      {
+        type = "unlock-recipe",
+        recipe = "gp-platform-rocket-silo"
+      },
+    },
+    prerequisites = { "space-science-pack","quantum-processor" },
+    unit =
+    {
+      count = 3000,
+      ingredients =
+      {
+        { "automation-science-pack", 1 },
+        { "logistic-science-pack",   1 },
+        { "chemical-science-pack",   1 },
+        { "space-science-pack",      1 },
+        { "cryogenic-science-pack", 1  }
+      },
+      time = 60
+    }
+  },
+  {
     name = "gp-gazeous-harvesting-1",
     type = "technology",
 
@@ -176,6 +204,10 @@ data:extend({
       {
         type = "unlock-recipe",
         recipe = "gp-orbital-elevator"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "gp-orbital-elevator-part"
       },
     },
     prerequisites = { "explosives", "military-2" },
@@ -658,7 +690,7 @@ data:extend({
     name = "gp-crystal-processing",
     type = "technology",
 
-    icon = "__zzz-GalacticProtocol__/graphics/technology/gp-freezing.png",
+    icon = "__zzz-GalacticProtocol__/graphics/technology/crystal-processing.png",
     icon_size = 256,
     effects =
     {
@@ -697,7 +729,7 @@ data:extend({
     name = "gp-advanced-crystal-processing-1",
     type = "technology",
 
-    icon = "__zzz-GalacticProtocol__/graphics/technology/gp-freezing.png",
+    icon = "__zzz-GalacticProtocol__/graphics/technology/advanced-crystal-processing-1.png",
     icon_size = 256,
     effects =
     {
@@ -736,7 +768,7 @@ data:extend({
     name = "gp-advanced-crystal-processing-2",
     type = "technology",
 
-    icon = "__zzz-GalacticProtocol__/graphics/technology/gp-freezing.png",
+    icon = "__zzz-GalacticProtocol__/graphics/technology/advanced-crystal-processing-2.png",
     icon_size = 256,
     effects =
     {
