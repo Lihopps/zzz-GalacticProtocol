@@ -46,3 +46,12 @@ table.insert(data.raw.planet["aquilo"].custom_tooltip_fields,{
     name = { "star.hazard" },
     value = {"hazard.cold"} 
 })
+
+table.insert(data.raw["technology"]["uranium-processing"].effects,{
+        type = "unlock-recipe",
+        recipe = "gp-raiation-shield"
+})
+table.insert(data.raw["technology"]["heating-tower"].effects,{
+        type = "unlock-recipe",
+        recipe = "gp-thermal-suit"
+})

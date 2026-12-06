@@ -23,7 +23,7 @@ data:extend({
     energy_required = 5,
     enabled = lihop_debug,
     subgroup = "space-interactors",
-    order = "a[rocket-silo]-b[platform-rocket-silo]",
+    order = "a[rocket-silo]-a[platform-rocket-silo]",
     categories = { "crafting" },
     ingredients =
     {
@@ -183,7 +183,7 @@ data:extend({
     enabled = lihop_debug,
     energy_required = 5,
     subgroup = "gp-item",
-    order = "a",
+    order = "aa",
     ingredients =
     {
       { type = "item",  name = "ice",              amount = 5 },
@@ -246,6 +246,8 @@ data:extend({
     categories = { "chemistry" },
     energy_required = 5,
     main_product = "",
+    subgroup = "gp-item",
+    order = "ee",
     surface_conditions =
     {
       {
@@ -272,6 +274,8 @@ data:extend({
     categories = { "chemistry" },
     energy_required = 6,
     main_product = "",
+    subgroup = "gp-item",
+    order = "eee",
     icon = "__zzz-GalacticProtocol__/graphics/icons/fluoroketone-recooling.png",
     allow_productivity = false,
     ingredients =
@@ -290,6 +294,8 @@ data:extend({
     enabled = lihop_debug,
     categories = { "chemistry" },
     main_product = "",
+    subgroup = "gp-item",
+    order = "y",
     icon = "__zzz-GalacticProtocol__/graphics/icons/titanium-slag-processing.png",
     energy_required = 6,
     ingredients =
@@ -341,6 +347,8 @@ data:extend({
     categories = { "chemistry" },
     energy_required = 6,
     main_product = "",
+    subgroup = "gp-item",
+    order = "ff",
     icon = "__zzz-GalacticProtocol__/graphics/icons/titanium-hybride-cryo.png",
     ingredients =
     {
@@ -451,6 +459,8 @@ data:extend({
     categories = { "centrifuging" },
     energy_required = 5,
     main_product = "",
+    subgroup = "gp-item",
+    order = "ef",
     icon = "__zzz-GalacticProtocol__/graphics/icons/crystal-dust-compaction.png",
     ingredients =
     {
@@ -661,12 +671,111 @@ data:extend({
       { type = "item",  name = "gp-plasma-thruster", amount = 1 },
     }
   },
+  {
+    name = "gp-oxygene-bottle-empty",
+    type = "recipe",
+    enabled = lihop_debug,
+    categories = { "crafting" },
+    energy_required = 30,
+    ingredients =
+    {
+      { type = "item", name = "gp-photon-lattice", amount = 2 },
+    },
+    results = {
+      { type = "item",  name = "gp-oxygene-bottle-empty", amount = 1 },
+    }
+  },
+  {
+    name = "gp-oxygene-bottle",
+    type = "recipe",
+    enabled = lihop_debug,
+    categories = { "chemistry" },
+    energy_required = 30,
+    ingredients =
+    {
+      { type = "item", name = "gp-oxygene-bottle", amount = 2 },
+    },
+    results = {
+      { type = "item",  name = "gp-oxygene-bottle", amount = 1 },
+    }
+  },
+  {
+    name = "gp-fog-lens",
+    type = "recipe",
+    enabled = lihop_debug,
+    categories = { "electromagnetics" },
+    energy_required = 30,
+    ingredients =
+    {
+      { type = "item", name = "gp-oxygene-bottle", amount = 2 },
+    },
+    results = {
+      { type = "item",  name = "gp-fog-lens", amount = 1 },
+    }
+  },
+  {
+    name = "gp-raiation-shield",
+    type = "recipe",
+    enabled = lihop_debug,
+    categories = { "crafting" },
+    energy_required = 30,
+    ingredients =
+    {
+      { type = "item", name = "gp-oxygene-bottle", amount = 2 },
+    },
+    results = {
+      { type = "item",  name = "gp-radiation-shield", amount = 1 },
+    }
+  },
+  {
+    name = "gp-thermal-suit",
+    type = "recipe",
+    enabled = lihop_debug,
+    categories = { "crafting" },
+    energy_required = 30,
+    ingredients =
+    {
+      { type = "item", name = "gp-oxygene-bottle", amount = 2 },
+    },
+    results = {
+      { type = "item",  name = "gp-thermal-suit", amount = 1 },
+    }
+  },
+  {
+    name = "gp-respirator-equipment",
+    type = "recipe",
+    enabled = lihop_debug,
+    categories = { "crafting" },
+    energy_required = 30,
+    ingredients =
+    {
+      { type = "item", name = "gp-oxygene-bottle", amount = 2 },
+    },
+    results = {
+      { type = "item",  name = "gp-respirator-equipment", amount = 1 },
+    }
+  },
 })
 --------------------------------------------------------------------------------------------------------
 -------------------------------------------- STAR FACTORY ----------------------------------------------
 --------------------------------------------------------------------------------------------------------
 
 data:extend({
+  {
+    name = "gp-star-factory-proxy",
+    type = "recipe",
+    enabled = lihop_debug,
+    hidden=true,
+    hidden_in_factoriopedia=true,
+    hide_from_player_crafting = true,
+    categories = { "crafting" },
+    energy_required = 1,
+    ingredients =
+    {},
+    results = {
+      { type = "item",  name = "gp-star-factory-proxy", amount = 1 },
+    }
+  },
   {
     name = "gp-titanium-smelting",
     type = "recipe",

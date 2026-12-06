@@ -38,8 +38,16 @@ data:extend({
         type = "unlock-recipe",
         recipe = "gp-platform-rocket-silo"
       },
+      {
+        type = "unlock-recipe",
+        recipe = "gp-respirator-equipment"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "gp-oxygene-bottle-empty"
+      },
     },
-    prerequisites = { "space-science-pack","quantum-processor" },
+    prerequisites = { "space-science-pack", "quantum-processor" },
     unit =
     {
       count = 3000,
@@ -49,7 +57,7 @@ data:extend({
         { "logistic-science-pack",   1 },
         { "chemical-science-pack",   1 },
         { "space-science-pack",      1 },
-        { "cryogenic-science-pack", 1  }
+        { "cryogenic-science-pack",  1 }
       },
       time = 60
     }
@@ -113,8 +121,8 @@ data:extend({
     effects =
     {
       {
-        type="nothing",
-        effect_description="ça fait plein de chose"
+        type = "nothing",
+        effect_description = "ça fait plein de chose"
       }
     },
     prerequisites = { "space-platform-thruster" },
@@ -175,7 +183,8 @@ data:extend({
     upgrade = true,
     max_level = 9,
     show_levels_info = true,
-    icons = util.technology_icon_constant_recipe_productivity("__zzz-GalacticProtocol__/graphics/technology/gp-orbital-elevator.png"),
+    icons = util.technology_icon_constant_recipe_productivity(
+    "__zzz-GalacticProtocol__/graphics/technology/gp-orbital-elevator.png"),
     icon_size = 256,
     effects = {
       { type = "nothing", effect_description = { "technology-effect.space-limit" } },
@@ -231,10 +240,10 @@ data:extend({
     icon = "__zzz-GalacticProtocol__/graphics/technology/gp-dyson-sphere-realisation.png",
     icon_size = 256,
     effects = {
-      { type = "nothing", effect_description = { "technology-effect.victory" },icon = "__base__/graphics/icons/signal/signal-star.png", },
+      { type = "nothing", effect_description = { "technology-effect.victory" }, icon = "__base__/graphics/icons/signal/signal-star.png", },
     },
     prerequisites = { "explosives", "military-2" },
-    research_trigger={type="scripted"}
+    research_trigger = { type = "scripted" }
   },
   {
     name = "gp-advanced-oil-processing",
@@ -249,21 +258,21 @@ data:extend({
         recipe = "gp-advanced-oil-processing"
       },
     },
-    order="a",
+    order = "a",
     prerequisites = { "gp-gazeous-harvesting-1", "advanced-oil-processing" },
     unit =
     {
       count = 5000,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1 },
-        { "military-science-pack",     1 },
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
+        { "automation-science-pack",  1 },
+        { "logistic-science-pack",    1 },
+        { "chemical-science-pack",    1 },
+        { "military-science-pack",    1 },
+        { "utility-science-pack",     1 },
+        { "space-science-pack",       1 },
         { "metallurgic-science-pack", 1 },
-        { "cryogenic-science-pack",    1 }
+        { "cryogenic-science-pack",   1 }
       },
       time = 60
     }
@@ -281,21 +290,21 @@ data:extend({
         recipe = "gp-heavy-oil-cracking"
       },
     },
-    order="b",
+    order = "b",
     prerequisites = { "gp-gazeous-harvesting-1", "advanced-oil-processing" },
     unit =
     {
       count = 4500,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1 },
-        { "military-science-pack",     1 },
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
+        { "automation-science-pack",  1 },
+        { "logistic-science-pack",    1 },
+        { "chemical-science-pack",    1 },
+        { "military-science-pack",    1 },
+        { "utility-science-pack",     1 },
+        { "space-science-pack",       1 },
         { "metallurgic-science-pack", 1 },
-        { "cryogenic-science-pack",    1 }
+        { "cryogenic-science-pack",   1 }
       },
       time = 60
     }
@@ -313,21 +322,21 @@ data:extend({
         recipe = "gp-light-oil-cracking"
       },
     },
-    order="c",
+    order = "c",
     prerequisites = { "gp-gazeous-harvesting-1", "advanced-oil-processing" },
     unit =
     {
       count = 4500,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1 },
-        { "military-science-pack",     1 },
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
+        { "automation-science-pack",  1 },
+        { "logistic-science-pack",    1 },
+        { "chemical-science-pack",    1 },
+        { "military-science-pack",    1 },
+        { "utility-science-pack",     1 },
+        { "space-science-pack",       1 },
         { "metallurgic-science-pack", 1 },
-        { "cryogenic-science-pack",    1 }
+        { "cryogenic-science-pack",   1 }
       },
       time = 60
     }
@@ -351,19 +360,19 @@ data:extend({
       count = 4500,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1 },
-        { "military-science-pack",     1 },
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
+        { "automation-science-pack",  1 },
+        { "logistic-science-pack",    1 },
+        { "chemical-science-pack",    1 },
+        { "military-science-pack",    1 },
+        { "utility-science-pack",     1 },
+        { "space-science-pack",       1 },
         { "metallurgic-science-pack", 1 },
-        { "cryogenic-science-pack",    1 }
+        { "cryogenic-science-pack",   1 }
       },
       time = 60
     }
   },
-   {
+  {
     name = "gp-hydogen-slush",
     type = "technology",
 
@@ -382,14 +391,14 @@ data:extend({
       count = 7000,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1 },
-        { "military-science-pack",     1 },
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
+        { "automation-science-pack",  1 },
+        { "logistic-science-pack",    1 },
+        { "chemical-science-pack",    1 },
+        { "military-science-pack",    1 },
+        { "utility-science-pack",     1 },
+        { "space-science-pack",       1 },
         { "metallurgic-science-pack", 1 },
-        { "cryogenic-science-pack",    1 }
+        { "cryogenic-science-pack",   1 }
       },
       time = 60
     }
@@ -413,14 +422,14 @@ data:extend({
       count = 7000,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1 },
-        { "military-science-pack",     1 },
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
+        { "automation-science-pack",  1 },
+        { "logistic-science-pack",    1 },
+        { "chemical-science-pack",    1 },
+        { "military-science-pack",    1 },
+        { "utility-science-pack",     1 },
+        { "space-science-pack",       1 },
         { "metallurgic-science-pack", 1 },
-        { "cryogenic-science-pack",    1 }
+        { "cryogenic-science-pack",   1 }
       },
       time = 60
     }
@@ -444,14 +453,14 @@ data:extend({
       count = 7000,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1 },
-        { "military-science-pack",     1 },
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
+        { "automation-science-pack",  1 },
+        { "logistic-science-pack",    1 },
+        { "chemical-science-pack",    1 },
+        { "military-science-pack",    1 },
+        { "utility-science-pack",     1 },
+        { "space-science-pack",       1 },
         { "metallurgic-science-pack", 1 },
-        { "cryogenic-science-pack",    1 }
+        { "cryogenic-science-pack",   1 }
       },
       time = 60
     }
@@ -466,6 +475,10 @@ data:extend({
     {
       {
         type = "unlock-recipe",
+        recipe = "gp-star-factory-proxy"
+      },
+      {
+        type = "unlock-recipe",
         recipe = "gp-titanium-smelting"
       },
       {
@@ -474,9 +487,9 @@ data:extend({
       },
     },
 
-    prerequisites = { "space-platform-thruster","gp-titanium-raffinage" },
-    research_trigger={type="scripted",trigger_description="la suepr description"}
-    
+    prerequisites = { "space-platform-thruster", "gp-titanium-raffinage" },
+    research_trigger = { type = "scripted", trigger_description = "la suepr description" }
+
   },
   {
     name = "gp-star-factory-2",
@@ -494,7 +507,7 @@ data:extend({
         type = "unlock-recipe",
         recipe = "gp-titanium-truss"
       },
-       {
+      {
         type = "unlock-recipe",
         recipe = "gp-titanium-alloy"
       },
@@ -506,11 +519,11 @@ data:extend({
       count = 8000,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1 },
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        10 },
+        { "automation-science-pack",  1 },
+        { "logistic-science-pack",    1 },
+        { "chemical-science-pack",    1 },
+        { "utility-science-pack",     1 },
+        { "space-science-pack",       10 },
         { "metallurgic-science-pack", 10 },
       },
       time = 120
@@ -544,11 +557,11 @@ data:extend({
       count = 10000,
       ingredients =
       {
-        { "automation-science-pack",   10 },
-        { "logistic-science-pack",     10 },
-        { "chemical-science-pack",     10 },
-        { "utility-science-pack",      10 },
-        { "space-science-pack",        10 },
+        { "automation-science-pack",  10 },
+        { "logistic-science-pack",    10 },
+        { "chemical-science-pack",    10 },
+        { "utility-science-pack",     10 },
+        { "space-science-pack",       10 },
         { "metallurgic-science-pack", 10 },
       },
       time = 150
@@ -574,11 +587,11 @@ data:extend({
       count = 10000,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1},
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
+        { "automation-science-pack",  1 },
+        { "logistic-science-pack",    1 },
+        { "chemical-science-pack",    1 },
+        { "utility-science-pack",     1 },
+        { "space-science-pack",       1 },
         { "metallurgic-science-pack", 1 },
       },
       time = 60
@@ -596,7 +609,7 @@ data:extend({
         type = "unlock-recipe",
         recipe = "gp-titanium-foil"
       },
-       {
+      {
         type = "unlock-recipe",
         recipe = "gp-titanium-hybride"
       },
@@ -608,11 +621,11 @@ data:extend({
       count = 5000,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1},
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
+        { "automation-science-pack",  1 },
+        { "logistic-science-pack",    1 },
+        { "chemical-science-pack",    1 },
+        { "utility-science-pack",     1 },
+        { "space-science-pack",       1 },
         { "metallurgic-science-pack", 1 },
       },
       time = 60
@@ -632,17 +645,17 @@ data:extend({
       },
     },
 
-    prerequisites = { "gp-titanium-processing-1","gp-hydogen-slush" },
+    prerequisites = { "gp-titanium-processing-1", "gp-hydogen-slush" },
     unit =
     {
       count = 5000,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1},
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
+        { "automation-science-pack",  1 },
+        { "logistic-science-pack",    1 },
+        { "chemical-science-pack",    1 },
+        { "utility-science-pack",     1 },
+        { "space-science-pack",       1 },
         { "metallurgic-science-pack", 1 },
       },
       time = 60
@@ -660,11 +673,11 @@ data:extend({
         type = "unlock-recipe",
         recipe = "gp-copper-clad-foil"
       },
-       {
+      {
         type = "unlock-recipe",
         recipe = "gp-composite-panel"
       },
-       {
+      {
         type = "unlock-recipe",
         recipe = "gp-refractory-ceramic"
       },
@@ -676,11 +689,11 @@ data:extend({
       count = 5000,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1},
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
+        { "automation-science-pack",  1 },
+        { "logistic-science-pack",    1 },
+        { "chemical-science-pack",    1 },
+        { "utility-science-pack",     1 },
+        { "space-science-pack",       1 },
         { "metallurgic-science-pack", 1 },
       },
       time = 60
@@ -698,7 +711,7 @@ data:extend({
         type = "unlock-recipe",
         recipe = "gp-crystal-resin"
       },
-       {
+      {
         type = "unlock-recipe",
         recipe = "gp-crystal-seed-to-nutrients"
       },
@@ -708,18 +721,18 @@ data:extend({
       },
     },
 
-    prerequisites = { "gp-crystal","electromagnetic-plant" },
+    prerequisites = { "gp-crystal", "electromagnetic-plant" },
     unit =
     {
       count = 5000,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1},
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
-        { "agricultural-science-pack", 1 },
+        { "automation-science-pack",      1 },
+        { "logistic-science-pack",        1 },
+        { "chemical-science-pack",        1 },
+        { "utility-science-pack",         1 },
+        { "space-science-pack",           1 },
+        { "agricultural-science-pack",    1 },
         { "electromagnetic-science-pack", 1 },
       },
       time = 60
@@ -737,7 +750,7 @@ data:extend({
         type = "unlock-recipe",
         recipe = "gp-crystal-wafer"
       },
-       {
+      {
         type = "unlock-recipe",
         recipe = "gp-crystal-lens"
       },
@@ -753,12 +766,12 @@ data:extend({
       count = 5000,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1},
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
-        { "agricultural-science-pack", 1 },
+        { "automation-science-pack",      1 },
+        { "logistic-science-pack",        1 },
+        { "chemical-science-pack",        1 },
+        { "utility-science-pack",         1 },
+        { "space-science-pack",           1 },
+        { "agricultural-science-pack",    1 },
         { "electromagnetic-science-pack", 1 },
       },
       time = 60
@@ -776,7 +789,7 @@ data:extend({
         type = "unlock-recipe",
         recipe = "gp-photon-lattice"
       },
-       {
+      {
         type = "unlock-recipe",
         recipe = "gp-radiator-fin"
       },
@@ -788,12 +801,12 @@ data:extend({
       count = 5000,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1},
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
-        { "agricultural-science-pack", 1 },
+        { "automation-science-pack",      1 },
+        { "logistic-science-pack",        1 },
+        { "chemical-science-pack",        1 },
+        { "utility-science-pack",         1 },
+        { "space-science-pack",           1 },
+        { "agricultural-science-pack",    1 },
         { "electromagnetic-science-pack", 1 },
       },
       time = 60
@@ -811,28 +824,28 @@ data:extend({
         type = "unlock-recipe",
         recipe = "gp-plasma-pipe"
       },
-       {
+      {
         type = "unlock-recipe",
         recipe = "gp-plasma-tank"
       },
-       {
+      {
         type = "unlock-recipe",
         recipe = "gp-plasma-thruster"
       },
     },
 
-    prerequisites = { "gp-advanced-crystal-processing-1","gp-gazeous-harvesting-2" },
+    prerequisites = { "gp-advanced-crystal-processing-1", "gp-gazeous-harvesting-2" },
     unit =
     {
       count = 5000,
       ingredients =
       {
-        { "automation-science-pack",   1 },
-        { "logistic-science-pack",     1 },
-        { "chemical-science-pack",     1},
-        { "utility-science-pack",      1 },
-        { "space-science-pack",        1 },
-        { "agricultural-science-pack", 1 },
+        { "automation-science-pack",      1 },
+        { "logistic-science-pack",        1 },
+        { "chemical-science-pack",        1 },
+        { "utility-science-pack",         1 },
+        { "space-science-pack",           1 },
+        { "agricultural-science-pack",    1 },
         { "electromagnetic-science-pack", 1 },
       },
       time = 60
