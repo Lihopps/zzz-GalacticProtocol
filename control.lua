@@ -9,7 +9,6 @@ handler.add_libraries({
 	require("script.surface"),
 	require("script.hazard"),
 	require("script.elevator"),
-	require("util.gprotocole")
 })
 
 

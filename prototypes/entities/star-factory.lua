@@ -42,3 +42,57 @@ data:extend({star_assembler,
     weight = 1 * tons,
   },
 })
+
+local dyson=table.deepcopy(data.raw["assembling-machine"]["assembling-machine-1"])
+dyson.name="gp-dyson-factory"
+dyson.crafting_categories = {"gp-dyson-factory-crafting"}
+dyson.hidden=true
+dyson.next_upgrade=nil
+dyson.icon = "__zzz-GalacticProtocol__/graphics/icons/gp-star-factory.png"
+dyson.icon_size = 64
+dyson.hidden_in_factoriopedia=true
+dyson.minable=nil--{ mining_time = 1, result = "gp-dyson-factory" }
+dyson.crafting_speed=1
+dyson.resistances=nil
+dyson.energy_source={
+    type="heat",
+    max_temperature=1000000010,
+    max_transfer="1000000000J",
+    specific_heat="100000000J",
+    min_working_temperature=1000000000
+    
+    }
+dyson.heating_energy="0W"
+dyson.graphics_set={
+    always_draw_idle_animation=true,
+    idle_animation={
+        filename="__zzz-GalacticProtocol__/graphics/entity/solar-factory/assembling.png",
+        frame_count=1,
+        size=140
+    }
+}
+data:extend({dyson, {
+    type = "recipe-category",
+    name = "gp-dyson-factory-crafting"
+  },{
+    name = "gp-coord-1",
+    type = "recipe",
+    enabled = true,
+    categories = { "gp-dyson-factory-crafting" },
+    energy_required = 60,
+    ingredients =
+    {
+      
+    },
+    results = {
+      { type = "item",  name = "gp-coord-1", amount = 1 },
+    }
+  },
+ {
+    type = "item",
+    name = "gp-coord-1",
+    icon = "__base__/graphics/icons/rocket-silo.png",
+    spoil_ticks=10,
+    stack_size = 1
+  },
+  })

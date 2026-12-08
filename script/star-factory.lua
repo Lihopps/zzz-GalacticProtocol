@@ -129,9 +129,11 @@ function star_factory.to_star_factory(pod, item)
                 local chest = game.get_entity_by_unit_number(storage.star[pod.force.name][space_location])
                 if chest and chest.valid then
                     local chest_inv = chest.get_inventory(defines.inventory.chest)
-                    if chest_inv then
+                    if chest_inv and item.name=="gp-hyrogen-bomb" then
                         chest_inv.insert(item)
                         start_factory(chest, pod)
+                    elseif chest_inv and not item.name=="gp-hyrogen-bomb" then
+                        chest_inv.clear()
                     end
                 end
             end

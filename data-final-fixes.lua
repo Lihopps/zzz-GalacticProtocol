@@ -55,7 +55,6 @@ for name,item in pairs(data.raw.item) do
 end
 
 require("util.transfert")
-require("util.gprotocole").set(seed)
 --for debugin
 if lihop_debug then
   require("util.debug")

@@ -122,7 +122,7 @@ data:extend({
     {
       {
         type = "nothing",
-        effect_description = "ça fait plein de chose"
+        effect_description = {"technology-description.gp-titanium-raffinage-effect"},
       }
     },
     prerequisites = { "space-platform-thruster" },
@@ -835,6 +835,37 @@ data:extend({
     },
 
     prerequisites = { "gp-advanced-crystal-processing-1", "gp-gazeous-harvesting-2" },
+    unit =
+    {
+      count = 5000,
+      ingredients =
+      {
+        { "automation-science-pack",      1 },
+        { "logistic-science-pack",        1 },
+        { "chemical-science-pack",        1 },
+        { "utility-science-pack",         1 },
+        { "space-science-pack",           1 },
+        { "agricultural-science-pack",    1 },
+        { "electromagnetic-science-pack", 1 },
+      },
+      time = 60
+    }
+  },
+   {
+    name = "gp-hyrogen-bomb",
+    type = "technology",
+
+    icon = "__zzz-GalacticProtocol__/graphics/technology/hydrogen-bomb.png",
+    icon_size = 256,
+    effects =
+    {
+      {
+        type = "unlock-recipe",
+        recipe = "gp-plasma-pipe"
+      },
+    },
+
+    prerequisites = { "gp-star-factory-2" },
     unit =
     {
       count = 5000,

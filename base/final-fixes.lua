@@ -21,7 +21,7 @@ data.raw["technology"]["planet-discovery-shattered-planet"]=nil
 data.raw["technology"]["promethium-science-pack"]=nil
 data.raw["technology"]["promethium-science-pack-gp"].research_trigger = {
       type = "scripted",
-      trigger_description = { "star.harvesting-promethium" }
+      trigger_description = { "star.promethium" }
     }
 data.raw["technology"]["promethium-science-pack-gp"].unit=nil
 
@@ -49,7 +49,7 @@ table.insert(data.raw.planet["aquilo"].custom_tooltip_fields,{
 
 table.insert(data.raw["technology"]["uranium-processing"].effects,{
         type = "unlock-recipe",
-        recipe = "gp-raiation-shield"
+        recipe = "gp-radiation-shield"
 })
 table.insert(data.raw["technology"]["heating-tower"].effects,{
         type = "unlock-recipe",

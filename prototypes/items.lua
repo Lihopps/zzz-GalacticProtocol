@@ -1,5 +1,6 @@
 local item_sounds = require("__base__.prototypes.item_sounds")
 local item_tints = require("__base__.prototypes.item-tints")
+local sounds = require("__base__.prototypes.entity.sounds")
 data:extend({
   {
     type = "sprite",
@@ -438,4 +439,290 @@ data:extend({
     place_result = "gp-plasma-tank",
     stack_size =  5
   },
+  {
+    type = "ammo",
+    name = "gp-hyrogen-bomb",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/gp-hydrogen-bomb.png",
+    pictures =
+    {
+      layers =
+      {
+        {
+          size = 64,
+          filename = "__zzz-GalacticProtocol__/graphics/icons/gp-hydrogen-bomb.png",
+          scale = 0.5,
+          mipmap_count = 4
+        },
+        {
+          draw_as_light = true,
+          size = 64,
+          filename = "__base__/graphics/icons/atomic-bomb-light.png",
+          scale = 0.5
+        }
+      }
+    },
+    ammo_category = "rocket",
+    ammo_type =
+    {
+      range_modifier = 1.5,
+      cooldown_modifier = 10,
+      target_type = "position",
+      action =
+      {
+        type = "direct",
+        action_delivery =
+        {
+          type = "projectile",
+          projectile = "gp-hyrogen-bomb-rocket",
+          starting_speed = 0.05,
+          inherit_speed = true,
+          source_effects =
+          {
+            type = "create-entity",
+            entity_name = "explosion-hit"
+          }
+        }
+      }
+    },
+    subgroup = "ammo",
+    order = "d[rocket-launcher]-d[atomic-bomb]",
+    inventory_move_sound = item_sounds.atomic_bomb_inventory_move,
+    pick_sound = item_sounds.atomic_bomb_inventory_pickup,
+    drop_sound = item_sounds.atomic_bomb_inventory_move,
+    stack_size = 1,
+    weight = 1 * tons
+  },
+   -----------------------------------------------------------------------
+  -- Rocket PROJECTILE
+  -----------------------------------------------------------------------
+  {
+    type = "projectile",
+    name = "gp-hyrogen-bomb-rocket",
+    flags = {"not-on-map"},
+    hidden = true,
+    acceleration = 0.005,
+    turn_speed = 0.003,
+    turning_speed_increases_exponentially_with_projectile_speed = true,
+    action =
+    {
+      type = "direct",
+      action_delivery =
+      {
+        type = "instant",
+        target_effects =
+        {
+          { -- Destroy cliffs before changing tiles (so the cliff achievement works)
+            type = "destroy-cliffs",
+            radius = 12,
+            explosion_at_trigger = "explosion"
+          },
+          -- Explosion entities for other surface-specific effects are added here
+          {
+            type = "create-entity",
+            check_buildability = true,
+            -- This entity can have surface conditions
+            entity_name = "nuke-effects-nauvis"
+          },
+          {
+            type = "create-entity",
+            entity_name = "nuke-explosion"
+          },
+          {
+            type = "camera-effect",
+            duration = 60,
+            ease_in_duration = 5,
+            ease_out_duration = 60,
+            delay = 0,
+            strength = 6,
+            full_strength_max_distance = 200,
+            max_distance = 800
+          },
+          {
+            type = "play-sound",
+            sound = sounds.nuclear_explosion(0.9),
+            play_on_target_position = false,
+            max_distance = 1200,
+          },
+          {
+            type = "play-sound",
+            sound = sounds.nuclear_explosion_aftershock(0.4),
+            play_on_target_position = false,
+            max_distance = 1200,
+          },
+          {
+            type = "damage",
+            damage = {amount = 800, type = "explosion"}
+          },
+          {
+            type = "create-entity",
+            entity_name = "huge-scorchmark",
+            offsets = {{ 0, -0.5 }},
+            check_buildability = true
+          },
+          {
+            type = "invoke-tile-trigger",
+            repeat_count = 1
+          },
+          {
+            type = "destroy-decoratives",
+            include_soft_decoratives = true, -- soft decoratives are decoratives with grows_through_rail_path = true
+            include_decals = true,
+            invoke_decorative_trigger = true,
+            decoratives_with_trigger_only = false, -- if true, destroys only decoratives that have trigger_effect set
+            radius = 14 -- large radius for demostrative purposes
+          },
+          {
+            type = "create-decorative",
+            decorative = "nuclear-ground-patch",
+            spawn_min_radius = 11.5,
+            spawn_max_radius = 12.5,
+            spawn_min = 30,
+            spawn_max = 40,
+            apply_projection = true,
+            spread_evenly = true
+          },
+          {
+            type = "nested-result",
+            action =
+            {
+              type = "area",
+              target_entities = false,
+              trigger_from_target = true,
+              repeat_count = 1000,
+              radius = 7,
+              action_delivery =
+              {
+                type = "projectile",
+                projectile = "atomic-bomb-ground-zero-projectile",
+                starting_speed = 0.6 * 0.8,
+                starting_speed_deviation = nuke_shockwave_starting_speed_deviation
+              }
+            }
+          },
+          {
+            type = "nested-result",
+            action =
+            {
+              type = "area",
+              target_entities = false,
+              trigger_from_target = true,
+              repeat_count = 1000,
+              radius = 35,
+              action_delivery =
+              {
+                type = "projectile",
+                projectile = "atomic-bomb-wave",
+                starting_speed = 0.5 * 0.7,
+                starting_speed_deviation = nuke_shockwave_starting_speed_deviation
+              }
+            }
+          },
+          {
+            type = "nested-result",
+            action =
+            {
+              type = "area",
+              show_in_tooltip = false,
+              target_entities = false,
+              trigger_from_target = true,
+              repeat_count = 1000,
+              radius = 26,
+              action_delivery =
+              {
+                type = "projectile",
+                projectile = "atomic-bomb-wave-spawns-cluster-nuke-explosion",
+                starting_speed = 0.5 * 0.7,
+                starting_speed_deviation = nuke_shockwave_starting_speed_deviation
+              }
+            }
+          },
+          {
+            type = "nested-result",
+            action =
+            {
+              type = "area",
+              show_in_tooltip = false,
+              target_entities = false,
+              trigger_from_target = true,
+              repeat_count = 700,
+              radius = 4,
+              action_delivery =
+              {
+                type = "projectile",
+                projectile = "atomic-bomb-wave-spawns-fire-smoke-explosion",
+                starting_speed = 0.5 * 0.65,
+                starting_speed_deviation = nuke_shockwave_starting_speed_deviation
+              }
+            }
+          },
+          {
+            type = "nested-result",
+            action =
+            {
+              type = "area",
+              show_in_tooltip = false,
+              target_entities = false,
+              trigger_from_target = true,
+              repeat_count = 1000,
+              radius = 8,
+              action_delivery =
+              {
+                type = "projectile",
+                projectile = "atomic-bomb-wave-spawns-nuke-shockwave-explosion",
+                starting_speed = 0.5 * 0.65,
+                starting_speed_deviation = nuke_shockwave_starting_speed_deviation
+              }
+            }
+          },
+          {
+            type = "nested-result",
+            action =
+            {
+              type = "area",
+              show_in_tooltip = false,
+              target_entities = false,
+              trigger_from_target = true,
+              repeat_count = 300,
+              radius = 26,
+              action_delivery =
+              {
+                type = "projectile",
+                projectile = "atomic-bomb-wave-spawns-nuclear-smoke",
+                starting_speed = 0.5 * 0.65,
+                starting_speed_deviation = nuke_shockwave_starting_speed_deviation
+              }
+            }
+          },
+          {
+            type = "nested-result",
+            action =
+            {
+              type = "area",
+              show_in_tooltip = false,
+              target_entities = false,
+              trigger_from_target = true,
+              repeat_count = 10,
+              radius = 8,
+              action_delivery =
+              {
+                type = "instant",
+                target_effects =
+                {
+                  {
+                    type = "create-entity",
+                    entity_name = "nuclear-smouldering-smoke-source",
+                    tile_collision_mask = {layers={water_tile=true}}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    --light = {intensity = 0.8, size = 15},
+    animation = require("__base__.prototypes.entity.rocket-projectile-pictures").animation({0.3, 1, 0.3}),
+    shadow = require("__base__.prototypes.entity.rocket-projectile-pictures").shadow,
+    smoke = require("__base__.prototypes.entity.rocket-projectile-pictures").smoke,
+  }
 })

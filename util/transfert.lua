@@ -97,3 +97,29 @@ for _,name in pairs(gp_radioactive_resources) do
     value={"[virtual-signal=signal-radioactivity]"}
   })
 end
+
+
+---------------------------------------------------------------------------------------------------------------------
+--on s'assure que tout est présent sinon on supprime toutes les simulations est on en mets une avec message d'erreur
+---------------------------------------------------------------------------------------------------------------------
+local function print_error(message)
+  message=message.."\nChange seed in settings"
+  data.raw["utility-constants"]["default"].main_menu_simulations = {}
+  require("menu-simulation.simulation-error").create_message_simulation(
+  "gp-error",
+  message,
+  {x = 15, y = 0},
+  {size = 3, length = 900}
+)
+end
+
+local str=nil
+gp_validation.crystal=false
+for name,value in pairs(gp_validation) do
+  if value==false then
+    str=(str or "" )..name..","
+  end
+end
+if str then
+  print_error(str)
+end

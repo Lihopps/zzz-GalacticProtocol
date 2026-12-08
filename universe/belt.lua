@@ -40,7 +40,7 @@ function asteroid_belt.generate_asteroid_belt(planet_gen, star, p_name, p_data)
             shift = util_math.polar_to_cartesian(star.distance*32,star.orientation),
         })
     belt.custom_tooltip_fields=describe.generate_space(belt.custom_tooltip_fields,belt.asteroid_spawn_definitions)
-   
+    gp_validation.asteroid_belt=true
     return belt
 end
 

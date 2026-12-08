@@ -693,7 +693,7 @@ data:extend({
     energy_required = 30,
     ingredients =
     {
-      { type = "item", name = "gp-oxygene-bottle", amount = 2 },
+      { type = "item", name = "gp-oxygene-bottle-empty", amount = 2 },
     },
     results = {
       { type = "item",  name = "gp-oxygene-bottle", amount = 1 },
@@ -714,7 +714,7 @@ data:extend({
     }
   },
   {
-    name = "gp-raiation-shield",
+    name = "gp-radiation-shield",
     type = "recipe",
     enabled = lihop_debug,
     categories = { "crafting" },
@@ -753,6 +753,20 @@ data:extend({
     },
     results = {
       { type = "item",  name = "gp-respirator-equipment", amount = 1 },
+    }
+  },
+   {
+    name = "gp-hyrogen-bomb",
+    type = "recipe",
+    enabled = lihop_debug,
+    categories = { "crafting" },
+    energy_required = 30,
+    ingredients =
+    {
+      { type = "item", name = "gp-oxygene-bottle", amount = 2 },
+    },
+    results = {
+      { type = "item",  name = "gp-hyrogen-bomb", amount = 1 },
     }
   },
 })

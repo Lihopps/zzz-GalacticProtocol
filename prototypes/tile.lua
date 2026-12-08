@@ -53,7 +53,7 @@ dyson_tile.minable=nil
 dyson_tile.placeable_by={item="gp-dyson-part",count=1}
 dyson_tile.allows_being_covered=false
 dyson_tile.autoplace={
-    probability_expression="if(distance < 10, 2, 0)+if(distance > planet_size-2 , 2, 0)",
+    probability_expression="if(distance < 20, 2, 0)+if(distance > planet_size-2 , 2, 0)+if(true,0,0)",
     default_enabled=false
 }
 

@@ -41,7 +41,7 @@ end
 local function on_surface_created(event)
 	--game.print("created")
 	local surface=game.surfaces[event.surface_index]
-	if storage.mod_data.gp_star_list[surface.name] then
+	if storage.mod_data.gp_dyson_site==surface.name then
 		surface.create_global_electric_network()
 		surface.show_clouds=false
 		surface.always_day=true
@@ -53,22 +53,28 @@ local function on_surface_created(event)
 			x_scale=10,
 			y_scale=10
 		}
-
+		local dyson=surface.create_entity{
+			name="gp-dyson-factory",
+			position={x=0,y=0},
+			force="player",
+		}
+		if not dyson then return end
+		dyson.destructible=false
+		dyson.temperature=0		
 	end
 end
 
 local function check_for_victory()
 	local surf=game.surfaces[storage.mod_data.gp_dyson_site]
 	if not surf then return end
-	local build=surf.count_tiles_filtered{name="gp-dyson-part"}
-	--local rem=surf.count_tiles_filtered{name="gp-empty-space-inner"}
-	local percent=((build)/TOTAL_DYSON_PART)
-	local techno=game.forces["player"].technologies["gp-dyson-building"]
-	if percent>=1 then 
-		techno.researched=true
-		return
-	end
-	techno.saved_progress=percent
+	local dyson=surf.find_entity("gp-dyson-factory",{x=0,y=0})
+	if not dyson then return end
+	--local build=surf.count_tiles_filtered{name="gp-dyson-part"}
+	local rem=surf.count_tiles_filtered{name="gp-empty-space-inner"}
+
+	local percent=1-math.min(rem/TOTAL_DYSON_PART,1)
+	
+	dyson.temperature=percent*1000000005
 	
 end
 

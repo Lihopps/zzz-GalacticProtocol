@@ -55,7 +55,9 @@ local function update_copy_icon(original_technology)
             technology.icons = data.raw["recipe"][effect.recipe].icons or define_icon(effect.recipe)
             technology.description=nil
             technology.localised_description=nil
-            technology.localised_name=data.raw["recipe"][effect.recipe].localised_name or data.raw["recipe"][effect.recipe].name
+            local f_item=data.raw["recipe"][effect.recipe]["results"][1].name
+            local proto=data.raw.item[f_item] or data.raw.fluid[f_item]
+            technology.localised_name={"?",{"recipe-name."..effect.recipe},{"item-name."..proto.name},{"entity-name."..proto.name},{"fluid-name."..proto.name}} 
             break
         end
     end

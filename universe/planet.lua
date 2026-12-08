@@ -53,7 +53,7 @@ local function make_gazeous_planet(planet_gen, star, p_name, p_data)
     }
     planet=stg.gazeous_graphics(planet_gen,planet)
     planet.custom_tooltip_fields=describe.generate_space(planet.custom_tooltip_fields,planet.asteroid_spawn_definitions)
-   
+    gp_validation.giant_gas=true
     return planet
 end
 

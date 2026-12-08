@@ -1,6 +1,5 @@
 local util = require("util")
 local star_factory=require("script.star-factory")
-local gprotocole=require("util.gprotocole")
 local hazard=require("script.hazard")
 
 
@@ -35,7 +34,6 @@ function main.on_init()
     if not storage.hazard then storage.hazard={} end
     if not storage.orbit_hop then storage.orbit_hop = {} end
     star_factory.init()
-    gprotocole.init()
     hazard.init()
 
    

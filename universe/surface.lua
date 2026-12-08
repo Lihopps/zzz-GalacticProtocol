@@ -84,6 +84,9 @@ local function populate_autoplace_settings(planet_gen, all)
 
     for _, t_data in ipairs(math_util.random_sample(planet_gen, resource_name, MAX_RESOURCE_PER_PLANET)) do
         autoplace_settings[t_data.t_name].settings[t_data.name] = FrequencySizeRichness(planet_gen)
+        if t_data.name=="gp-titan-ore" then
+            gp_validation.titanium=true
+        end
     end
 
 
@@ -101,6 +104,7 @@ local function populate_autoplace_settings(planet_gen, all)
     if planet_gen:random() < 0.05 then --forcé car pas sur une planet de base
         autoplace_settings["entity"].settings["gp-crystal-tree"] = {}
         autoplace_settings["tile"].settings["gp-crystal-tree-tile"] = FrequencySizeRichness(planet_gen)
+        gp_validation.crystal=true
     end
 
     return autoplace_settings

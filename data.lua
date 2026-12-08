@@ -20,6 +20,13 @@ gp_radioactive_items={"uranium-ore", "uranium-235","uranium-238","uranium-fuel-c
 gp_radioactive_resources={"uranium-ore"}
 gp_uranium_item={ "uranium-ore", "uranium-235", "uranium-238", "uranium-fuel-cell" }
 
+gp_validation={
+    titanium=false,
+    crystal=false,
+    asteroid_belt=false,
+    giant_gas=false
+}
+
 require("util.randomlua")
 require("util.noise_expression_base")
 
