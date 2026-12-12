@@ -82,6 +82,24 @@ data:extend{{
   }
 }}
 
+--de la plus petite value a la plus grande
+local standard={
+  vulcanus=16,
+  nauvis=24,
+}
+local gp_coord={
+  ["standard"]=helpers.encode_string(helpers.table_to_json(standard)),
+  ["secret"]=""
+}
+
+data:extend({
+  {
+    type = "mod-data",
+    data = gp_coord,
+    name = "gp_coord"
+  }
+})
+
 for _,name in pairs(gp_radioactive_items) do
   data.raw.item[name].custom_tooltip_fields=data.raw.item[name].custom_tooltip_fields or {}
   table.insert(data.raw.item[name].custom_tooltip_fields,{
@@ -114,7 +132,6 @@ local function print_error(message)
 end
 
 local str=nil
-gp_validation.crystal=false
 for name,value in pairs(gp_validation) do
   if value==false then
     str=(str or "" )..name..","

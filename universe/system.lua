@@ -28,7 +28,7 @@ function system.generate(galaxy,name, system_data)
     local system_gen = mwc(util_math.hash(name))
 
 
-    local planet_number = system_gen:random(2, 8)
+    local planet_number = system_gen:random(settings.startup["gp-universe-min-planet"].value,settings.startup["gp-universe-max-planet"].value)
     local planet_distance=util_math.random_spaced_integers(planet_number, 10, 45, 3, system_gen)
     local sun_size = system_gen:random(400, 1200) -- Calidus 800
 

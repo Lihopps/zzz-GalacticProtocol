@@ -36,8 +36,10 @@ require("prototypes.technologies.technology")
 require("prototypes.items")
 require("prototypes.fluids")
 require("prototypes.recipe")
-require("prototypes.entities.star-factory")
 require("prototypes.equipment")
+require("prototypes.resource")
+require("prototypes.entities.star-factory")
+require("universe.dyson_sphere")
 require("prototypes.entities.platform-silo")
 require("prototypes.entities.plasma-tank")
 require("prototypes.entities.plasma-pipe")
@@ -45,7 +47,7 @@ require("prototypes.entities.harvester")
 require("prototypes.entities.ascenseur")
 require("prototypes.entities.trees")
 require("prototypes.entities.plasma-thruster")
-require("prototypes.resource")
+
 
 
 

@@ -235,17 +235,6 @@ data:extend({
     },
   },
   {
-    type = "technology",
-    name = "gp-dyson-building",
-    icon = "__zzz-GalacticProtocol__/graphics/technology/gp-dyson-sphere-realisation.png",
-    icon_size = 256,
-    effects = {
-      { type = "nothing", effect_description = { "technology-effect.victory" }, icon = "__base__/graphics/icons/signal/signal-star.png", },
-    },
-    prerequisites = { "explosives", "military-2" },
-    research_trigger = { type = "scripted" }
-  },
-  {
     name = "gp-advanced-oil-processing",
     type = "technology",
 

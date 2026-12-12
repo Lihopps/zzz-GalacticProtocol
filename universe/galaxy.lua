@@ -15,7 +15,7 @@ local galaxy={}
 ---@param seed number 
 function galaxy.generate_galaxy(seed)
     local galaxy_gen=mwc(seed)
-    local number_system=galaxy_gen:random(15,25)
+    local number_system=galaxy_gen:random(settings.startup["gp-universe-min-system"].value,settings.startup["gp-universe-max-system"].value)
     local systems_position=plan.place_points(number_system,2*50,2*80,galaxy_gen,100)
 
     -- init avec le system existant

@@ -173,3 +173,39 @@ data:extend{
     expression = "gp_crystal_tree_prob_2*1000"
   }
 }
+
+-- Paramètres
+local N      = 500    -- rayon du cercle (en tuiles)
+local FILL   = 0.40   -- pourcentage rempli (0..1)
+local SIGMA  = 0.35   -- écart-type approximatif du bruit (à calibrer, voir plus bas)
+local SCALE  = 1/48   -- taille des "taches" (plus petit = taches plus grosses)
+local WOBBLE = 0.12   -- déformation du bord (fraction de N)
+
+-- Le bruit est ~gaussien : on convertit le % voulu en seuil (approx. probit)
+local function probit(p)
+  return 4.91 * (p^0.14 - (1 - p)^0.14)
+end
+local bias = SIGMA * probit(FILL)   -- > 0 si FILL > 0.5
+
+local noise_main = string.format(
+  "multioctave_noise{x = x, y = y, seed0 = map_seed, seed1 = 101, octaves = 4, "..
+  "persistence = 0.6, input_scale = %f, output_scale = 1}", SCALE)
+
+local noise_edge = string.format(
+  "multioctave_noise{x = x, y = y, seed0 = map_seed, seed1 = 202, octaves = 3, "..
+  "persistence = 0.5, input_scale = %f, output_scale = 1}", 1 / (N / 4))
+
+-- Rayon effectif déformé => bord organique
+local radius_eff = string.format("(%d * (1 + %f * %s))", N, WOBBLE, noise_edge)
+
+local expression = string.format(
+  "if(distance < %s, if(%s + %f > 0, 2, 0), 0)",
+  radius_eff, noise_main, bias)
+
+data:extend{
+  {
+    type = "noise-expression",
+    name = "space_circle_fill",
+    expression = expression
+  }
+}

@@ -9,7 +9,7 @@ local surface=require("universe.surface")
 local techno=require("prototypes.technologies.stellar_discovering")
 local despoil=require("util.despoilage")
 
-local seed=12
+local seed=settings.startup["gp-universe-seed"].value
 --list of uses name for object : populate a chaque création
 gpobject_name={}
 gp_noise_elevation_temp=noise.build_noise_expressions(seed,"gp_elev_temp")

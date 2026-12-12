@@ -12,9 +12,6 @@ local function toogle_planet_visibility(e)
 					
 					player.game_view_settings.show_surface_list=false
 					player.game_view_settings.show_surface_list=true
-					
-
-					game.print(surface.count_tiles_filtered{name="gp-dyson-part"})
 
 				end
 			end
@@ -55,26 +52,60 @@ local function on_surface_created(event)
 		}
 		local dyson=surface.create_entity{
 			name="gp-dyson-factory",
-			position={x=0,y=0},
+			position={x=1,y=0},
+			force="player",
+		}
+		local ordi=surface.create_entity{
+			name="constant-combinator",
+			position={x=1,y=4},
 			force="player",
 		}
 		if not dyson then return end
+		if not ordi then return end
+
+		ordi.get_or_create_control_behavior().add_section()
+		local section =ordi.get_or_create_control_behavior().get_section(1)
+		local base=prototypes.mod_data.gp_coord.data["standard"]
+		base=helpers.decode_string(base)
+		base=helpers.json_to_table(base)
+		local filters={}
+		for name,value in pairs(base) do
+			table.insert(filters,{
+				value={
+					type="space-location",
+					name=name,
+					quality="normal"
+				},
+				min=math.floor(value/2)
+			})
+		end
+		section.filters=filters
+        ordi.get_wire_connector(defines.wire_connector_id.circuit_red, true).connect_to(dyson.get_wire_connector(defines.wire_connector_id.circuit_red, true))
+		ordi.get_wire_connector(defines.wire_connector_id.circuit_green, true).connect_to(dyson.get_wire_connector(defines.wire_connector_id.circuit_green, true))
+		
+		dyson.set_recipe("gp-coord-1")
+		dyson.recipe_locked=true
 		dyson.destructible=false
-		dyson.temperature=0		
+		ordi.destructible=false
+		dyson.temperature=0	
+
 	end
 end
 
 local function check_for_victory()
 	local surf=game.surfaces[storage.mod_data.gp_dyson_site]
 	if not surf then return end
+	if not surf.is_chunk_generated({0,0}) then return end
 	local dyson=surf.find_entity("gp-dyson-factory",{x=0,y=0})
 	if not dyson then return end
+	--if dyson.temperature>=1000000000 then return end
 	--local build=surf.count_tiles_filtered{name="gp-dyson-part"}
 	local rem=surf.count_tiles_filtered{name="gp-empty-space-inner"}
-
 	local percent=1-math.min(rem/TOTAL_DYSON_PART,1)
-	
-	dyson.temperature=percent*1000000005
+	dyson.temperature=percent*(1000000000/0.998)
+	if dyson.temperature<1000000000 then
+		dyson.crafting_progress=0
+	end
 	
 end
 

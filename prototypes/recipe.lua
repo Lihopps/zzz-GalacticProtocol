@@ -477,7 +477,11 @@ data:extend({
     type = "recipe",
     enabled = lihop_debug,
     categories = { "organic" },
+    main_product="",
+    icon="__zzz-GalacticProtocol__/graphics/icons/crystal-nutrient.png",
     energy_required = 3,
+    subgroup="gp-item",
+    order="da",
     ingredients =
     {
       { type = "item",  name = "gp-crystal-seed", amount = 1 },

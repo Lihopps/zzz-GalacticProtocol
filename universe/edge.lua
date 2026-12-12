@@ -65,7 +65,7 @@ function edge.finalize_edge()
 
         local to = data.raw["space-location"][prototype.to] or data.raw["planet"][prototype.to]
         if not to then log(prototype.name .. " not :" .. prototype.to) end
-        if not prototype.order then
+        if not prototype.order and not prototype.gp_not_ast then
             if tonumber(from.order)<tonumber(to.order) then
                 prototype.order=from.order.."-"..to.order.."-connection"
             else
@@ -98,7 +98,7 @@ function edge.finalize_edge()
             end
         end
 
-        if not prototype.asteroid_spawn_definitions then
+        if not prototype.asteroid_spawn_definitions and not prototype.gp_not_ast then
             prototype.asteroid_spawn_definitions=asteroid_util.make_connection(from.asteroid_spawn_definitions, to.asteroid_spawn_definitions, gen,prototype)
             --prototype.asteroid_spawn_definitions = asteroid_util.spawn_definitions(gen, prototype, from, to)
         end

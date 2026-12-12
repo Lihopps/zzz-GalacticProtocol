@@ -78,7 +78,7 @@ local dvg = {}
 
 
 
-function dvg.create_technology(object, sun)
+function dvg.create_technology(object,prerequisites)
     if not object then return end
     --if data.raw["technology"]["planet-discovery-" .. object.name.."-gp"] then return end
     if not object.icons then
@@ -118,7 +118,7 @@ function dvg.create_technology(object, sun)
                 modifier = true
             }
         },
-        prerequisites = { "gp-satellite" },
+        prerequisites = prerequisites or { "gp-satellite" },
         research_trigger = create_trigger(object)
     }
 

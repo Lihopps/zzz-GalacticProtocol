@@ -49,7 +49,7 @@ function simulation_error.create_message_simulation(name, message, position, opt
     length     = options.length or 600,
     init       = script,
     update     = update,
-    mods       = {"zzz-GalacticProtocol"}, -- ne s'affiche que si le mod est actif
+    --mods       = {"zzz-GalacticProtocol"}, -- ne s'affiche que si le mod est actif
   }
 end
 

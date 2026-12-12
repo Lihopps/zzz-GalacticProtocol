@@ -49,7 +49,7 @@ silo.surface_conditions =
   {
     property = "gravity",
     min = 0,
-    max = 0
+    max = 1
   }
 }
 for _,connection in pairs(silo.circuit_connector) do

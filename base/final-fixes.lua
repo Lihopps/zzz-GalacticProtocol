@@ -5,6 +5,7 @@ data.raw.recipe["gp-gazeous-field-barrel"]=nil
 data.raw.item["gp-gazeous-field-barrel"].spoil_ticks=2 *60*60
 gp_freezing_blacklist["gp-gazeous-field-barrel"]=true
 
+--data.raw["space-location"]["space-location-unknown"]=nil
 data.raw["space-location"]["solar-system-edge"]=nil
 data.raw["space-location"]["shattered-planet"]=nil
 data.raw["space-connection"]["aquilo-solar-system-edge"]=nil
