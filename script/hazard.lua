@@ -551,7 +551,7 @@ function hazard.init()
     init_storage()
 end
 
-function hazard.on_configuration_changed()
+function hazard.configuration_changed()
     init_storage()
     migrate_gui()
 end

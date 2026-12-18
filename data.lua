@@ -26,6 +26,9 @@ gp_validation={
     asteroid_belt=false,
     giant_gas=false
 }
+gp_puzzle={
+    location={}
+}
 
 require("util.randomlua")
 require("util.noise_expression_base")

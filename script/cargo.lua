@@ -1,7 +1,92 @@
 local util_math = require("util.math")
 local star_factory=require("script.star-factory")
 
-local cargo = {}
+local function is_spider_item(stack)
+  if not (stack and stack.valid_for_read) then return false end
+  local place = stack.prototype.place_result
+  return place ~= nil and place.type == "spider-vehicle"
+end
+
+local function insert_into_spider(spider, stack)
+  local trunk = spider.get_inventory(defines.inventory.spider_trunk)
+  local ammo  = spider.get_inventory(defines.inventory.spider_ammo)
+  local trash = spider.get_inventory(defines.inventory.spider_trash)
+
+  local order = {}
+  if stack.prototype.type == "ammo" and ammo then order[#order + 1] = ammo end
+  if trunk then order[#order + 1] = trunk end
+  if trash then order[#order + 1] = trash end
+
+  local total = 0
+  for _, inv in ipairs(order) do
+    if stack.count == 0 then break end
+    local inserted = inv.insert(stack)
+    if inserted > 0 then
+      stack.count = stack.count - inserted
+      total = total + inserted
+    end
+  end
+  return total
+end
+
+-- Vrai uniquement si le pod atterrit au sol (pas dans un hub / landing pad / plateforme)
+local function lands_on_ground(pod)
+  local dest = pod.cargo_pod_destination
+  if not dest then return false end
+  return dest.type == defines.cargo_destination.surface
+end
+
+local function on_pod_landed(event)
+  local pod = event.cargo_pod
+  if not (pod and pod.valid) then return end
+
+  -- Atterrissage dans un hub : on laisse le jeu gérer
+  if not lands_on_ground(pod) then return end
+
+  local inv = pod.get_inventory(defines.inventory.cargo_unit)
+  if not inv or inv.is_empty() then return end
+
+  local surface = pod.surface
+  local spiders = {}
+
+  for i = 1, #inv do
+    local stack = inv[i]
+    if is_spider_item(stack) then
+      local proto = stack.prototype.place_result
+      local pos = surface.find_non_colliding_position(
+        proto.name, pod.position, 30, 1
+      ) or pod.position
+
+      local spider = surface.create_entity{
+        name     = proto.name,
+        position = pos,
+        force    = pod.force,
+        quality  = stack.quality,
+        item     = stack,
+      }
+
+      if spider and spider.valid then
+        spiders[#spiders + 1] = spider
+        stack.count = stack.count - 1
+      end
+    end
+  end
+
+  if #spiders == 0 then return end
+
+  local idx = 1
+  for i = 1, #inv do
+    local stack = inv[i]
+    while stack.valid_for_read and idx <= #spiders do
+      local moved = insert_into_spider(spiders[idx], stack)
+      if stack.valid_for_read and stack.count > 0 and moved == 0 then
+        idx = idx + 1
+      end
+    end
+  end
+end
+
+
 
 local function canberesearched(force, name)
     local bool = true
@@ -123,8 +208,12 @@ local function on_cargo_pod_finished_descending(e)
         inv.clear()
         inv.insert({name=storage.cargo_pod[pod.unit_number].name,count=storage.cargo_pod[pod.unit_number].count})
         storage.cargo_pod[pod.unit_number]=nil
+        return
     end
+    on_pod_landed(e)
 end
+
+local cargo = {}
 
 cargo.events = {
     [defines.events.on_cargo_pod_finished_ascending] = on_cargo_pod_finished_ascending,

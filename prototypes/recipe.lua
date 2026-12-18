@@ -219,7 +219,7 @@ data:extend({
       { type = "fluid", name = "gp-helium-liquid", amount = 10 } }
   },
   {
-    name = "gp-hydogen-slush",
+    name = "gp-hydrogen-slush",
     type = "recipe",
     enabled = lihop_debug,
     categories = { "cryogenics" },
@@ -271,7 +271,7 @@ data:extend({
     name = "gp-fluoroketone-recooling",
     type = "recipe",
     enabled = lihop_debug,
-    categories = { "chemistry" },
+    categories = { "cryogenics" },
     energy_required = 6,
     main_product = "",
     subgroup = "gp-item",
@@ -573,7 +573,10 @@ data:extend({
     enabled = lihop_debug,
     categories = { "electromagnetics" },
     energy_required = 12,
-    main_product = "gp-doped-crystal",
+    main_product = "",
+    subgroup="gp-item",
+    order="z",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/crystal-doping.png",
     ingredients =
     {
       { type = "item",  name = "gp-crystal",       amount = 4 },
@@ -760,7 +763,7 @@ data:extend({
     }
   },
    {
-    name = "gp-hyrogen-bomb",
+    name = "gp-hydrogen-bomb",
     type = "recipe",
     enabled = lihop_debug,
     categories = { "crafting" },
@@ -770,7 +773,24 @@ data:extend({
       { type = "item", name = "gp-oxygene-bottle", amount = 2 },
     },
     results = {
-      { type = "item",  name = "gp-hyrogen-bomb", amount = 1 },
+      { type = "item",  name = "gp-hydrogen-bomb", amount = 1 },
+    }
+  },
+  {
+    name = "gp-crystal-soil",
+    type = "recipe",
+    enabled = lihop_debug,
+    categories = { "crafting" },
+    energy_required = 30,
+    ingredients =
+    {
+      { type = "item", name = "gp-crystal-seed", amount = 2 },
+      { type = "item", name = "gp-crystal", amount = 20 },
+      { type = "item", name = "promethium-asteroid-chunk", amount = 10 },
+      { type = "item", name = "landfill", amount = 10 },
+    },
+    results = {
+      { type = "item",  name = "gp-crystal-soil", amount = 1 },
     }
   },
 })

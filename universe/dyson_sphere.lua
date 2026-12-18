@@ -175,6 +175,7 @@ data:extend({ dyson, {
   type = "recipe",
   enabled = true,
   raise_on_crafted = true,
+  hidden_in_factoriopedia=true,
   categories = { "gp-dyson-factory-crafting" },
   energy_required = 10,
   ingredients =
@@ -190,15 +191,15 @@ data:extend({ dyson, {
     name = "gp-coord-1",
     hidden = true,
     hidden_in_factoriopedia = true,
-    icon = "__base__/graphics/icons/rocket-silo.png",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/starmap.png",
     spoil_ticks = 10,
     stack_size = 1
   },
   {
     type = "space-location",
     name = "gp-dyson-sphere-relay",
-    icon = "__space-age__/graphics/icons/solar-system-edge.png",
-    starmap_icon = "__space-age__/graphics/icons/starmap-solar-system-edge.png",
+    icon = "__zzz-GalacticProtocol__/graphics/starmap/star/relay_icon.png",
+    starmap_icon = "__zzz-GalacticProtocol__/graphics/starmap/star/relay.png",
     starmap_icon_size = 512,
     --order = "f[solar-system-edge]",
     --subgroup = "planets",
@@ -249,3 +250,5 @@ data:extend({ dyson, {
     gp_not_ast = true
   },
 })
+vp_disable_planet_rotation("gp-dyson-sphere-relay")
+gp_freezing_blacklist["gp-coord-1"]=true

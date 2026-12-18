@@ -1,3 +1,4 @@
+require("prototypes.puzzle")
 --- transfert from data stage to control stage
 
 local hazard_surfaces={
@@ -104,7 +105,7 @@ for _,name in pairs(gp_radioactive_items) do
   data.raw.item[name].custom_tooltip_fields=data.raw.item[name].custom_tooltip_fields or {}
   table.insert(data.raw.item[name].custom_tooltip_fields,{
     name={"hazard.radiation"},
-    value={"[virtual-signal=signal-radioactivity]"}
+    value="[virtual-signal=signal-radioactivity]"
   })
 
 end
@@ -112,31 +113,47 @@ for _,name in pairs(gp_radioactive_resources) do
   data.raw.resource[name].custom_tooltip_fields=data.raw.resource[name].custom_tooltip_fields or {}
   table.insert(data.raw.resource[name].custom_tooltip_fields,{
     name={"hazard.radiation"},
-    value={"[virtual-signal=signal-radioactivity]"}
+    value="[virtual-signal=signal-radioactivity]"
   })
 end
+
+data:extend({
+  {
+    type = "mod-data",
+    data = gp_puzzle,
+    name = "gp_puzzle"
+  }
+})
 
 
 ---------------------------------------------------------------------------------------------------------------------
 --on s'assure que tout est présent sinon on supprime toutes les simulations est on en mets une avec message d'erreur
 ---------------------------------------------------------------------------------------------------------------------
 local function print_error(message)
-  message=message.."\nChange seed in settings"
   data.raw["utility-constants"]["default"].main_menu_simulations = {}
   require("menu-simulation.simulation-error").create_message_simulation(
   "gp-error",
   message,
-  {x = 15, y = 0},
-  {size = 3, length = 900}
+  {x = 15, y = -5}
 )
 end
 
-local str=nil
+-- gp_validation={
+--     titanium=false,
+--     crystal=false,
+--     asteroid_belt=false,
+--     giant_gas=false
+-- }
+
+local str={{"gp-error.start-error"}}
+local error=false
 for name,value in pairs(gp_validation) do
   if value==false then
-    str=(str or "" )..name..","
+    error=true
+    table.insert(str,{"gp-error."..name})
   end
 end
-if str then
+if error then
+  table.insert(str,{"gp-error.change-seed"})
   print_error(str)
 end

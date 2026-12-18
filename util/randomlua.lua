@@ -6,6 +6,7 @@ copyright(c) 2017 linux-man
 --]]------------------------------------
 
 local math_floor = math.floor
+local M = 2147483647
 
 local function normalize(n) --keep numbers at (positive) 32 bits
 	return n % 0x80000000
@@ -156,6 +157,27 @@ function multiply_with_carry:randomseed(s)
 	self.c = self.ic
 	self.x = normalize(s)
 end
+
+function multiply_with_carry:next() self.ic = (self.ic * 16807) % M; return self.ic / M end
+function multiply_with_carry:int(n) return math.floor(self:next() * n) end       -- 0 .. n-1
+function multiply_with_carry:pick(t) return t[self:int(#t) + 1] end
+function multiply_with_carry:chance(p) return self:next() < p end
+function multiply_with_carry:shuffle(t)
+  for i = #t, 2, -1 do local j = self:int(i) + 1; t[i], t[j] = t[j], t[i] end
+  return t
+end
+-- sous-ensemble trié de {0..n-1}, taille entre a et b
+function multiply_with_carry:subset(n, a, b)
+  local t = {}
+  for i = 0, n - 1 do t[#t + 1] = i end
+  self:shuffle(t)
+  local k = a + self:int(b - a + 1)
+  local o = {}
+  for i = 1, k do o[i] = t[i] end
+  table.sort(o)
+  return o
+end
+
 
 function mwc(s, r)
 	local temp = {}

@@ -9,10 +9,8 @@ local function toogle_planet_visibility(e)
 					local player=game.players[e.player_index]
 					local hidden=player.force.get_surface_hidden(surface) or false
 					player.force.set_surface_hidden(surface,not hidden)
-					
 					player.game_view_settings.show_surface_list=false
 					player.game_view_settings.show_surface_list=true
-
 				end
 			end
 		end
@@ -24,12 +22,12 @@ local function toogle_platform_hub(e)
 	if not player then return end
 	if not player.valid then return end
 	if not player.character then return end
-	
-		if player.hub then 
+		if player.hub then
 			player.leave_space_platform()
 			player.set_controller { type = player.physical_controller_type, character = player.character }
 			local pos = player.physical_surface.find_non_colliding_position("character", player.physical_position, 6, 0.1) or { 4.19922, 4.19922 }
 			player.teleport(pos)
+			
 			return
 		end
 	return
@@ -88,6 +86,12 @@ local function on_surface_created(event)
 		dyson.destructible=false
 		ordi.destructible=false
 		dyson.temperature=0	
+
+		dyson.set_tooltip_field({
+			id=1,
+			name={"star.relay-position"},
+			value=""
+		})
 
 	end
 end

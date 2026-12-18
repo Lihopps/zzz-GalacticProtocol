@@ -261,8 +261,8 @@ data:extend({
   {
     type = "item",
     name = "gp-crystal-soil",
-    subgroup = "gp-item",
-    order="d",
+    subgroup = "terrain",
+    order="c[landfill]-h[crystal-soil]",
     icon = "__zzz-GalacticProtocol__/graphics/icons/crystal-soil.png",
     inventory_move_sound = item_sounds.landfill_inventory_move,
     pick_sound = item_sounds.landfill_inventory_pickup,
@@ -441,7 +441,7 @@ data:extend({
   },
   {
     type = "ammo",
-    name = "gp-hyrogen-bomb",
+    name = "gp-hydrogen-bomb",
     icon = "__zzz-GalacticProtocol__/graphics/icons/gp-hydrogen-bomb.png",
     pictures =
     {

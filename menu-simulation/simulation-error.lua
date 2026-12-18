@@ -30,16 +30,18 @@ function simulation_error.create_message_simulation(name, message, position, opt
   ]]
 
   local update = "local p = " .. params .. [[
-
-    rendering.draw_text{
-      text = p.message,
-      target = {type = "position", position = p.position},
-      size = p.size,
-      color = p.color,
-      alignment = "center",
-      vertical_alignment = "middle",
-      surface=game.surfaces[1]
-    }
+    for i,line in ipairs(p.message) do
+      rendering.draw_text{
+        text = line,
+        target = {type = "position", position = {p.position[1],p.position[2]+i}},
+        size = p.size,
+        color = p.color,
+        alignment = "center",
+        vertical_alignment = "middle",
+        surface=game.surfaces[1],
+        use_rich_text=true
+      }
+    end
   ]]
 
   local simulations = data.raw["utility-constants"]["default"].main_menu_simulations

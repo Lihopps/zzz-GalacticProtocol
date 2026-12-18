@@ -1,32 +1,54 @@
 A faire avant release
     revoir recette + rajouter promethium dans certaines recette
-        crystal soil
-        
-    techno 
-        bomb
-
-   
+       techno pour fog lens
     image pour les recettes (eviter le double item icon)
-    make sur le random a pas fait  +faire le vrai texte
-        titanium
-        crystal
-        asteroid belt
-        giant gas
+    les data de nauvis
 
-    locale  (relay)
+    locale  (relay+ gui)
+    graphics library
+
     toutes la progression (tech tree : refaire les liens avec prerequis)
     optimisation = boucle pour plus grand system
 
 
 Pour la prochaine update
+    make sur le random a pas fait (rajouter des cas ?)
+    plus deep dans le tous les items
     ecret big puzzle pour second fin
     all settings
     integration des planete dde la comu + attention a la validation
     cliff spawn a reprendre
     enemy tint (spitter/bitter/segmented) ??
     secret quest
+        super crafting machine (elle sait faire toutes les recipes +10 fois crafting (sans module) + productivity 100
+        super armor (no hazard)
+        super fling+ammo  flingue puissant 1 chargeur ,ammo 100000 pas de poids
+        
+
     achievement :
         nb planet
         nb kilometre
         yson sphere
+
+
+
+
+
+on creer la platform sur un déclencheur (soit sur planet, soit en orbit)
+    create_ship(surface,hub,percent,orbit)
+        rend le hub pas operable et pas actif
+        prend un random plan
+        le construit en fonction du percent (ignore le library)
+        si pas orbit, ajoute des flammes
+
+a creer 
+    invincible wall bouclier ?  
+    Les plans (research space ship, station )
+    les declencheurs pour creer les platform
+
+
+
+
+
+
 

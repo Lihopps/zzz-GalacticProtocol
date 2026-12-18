@@ -29,7 +29,7 @@ data:extend({
   {
     name = "gp-platform-silo", --gp-disco
     type = "technology",
-    icon = "__zzz-GalacticProtocol__/graphics/technology/gp-disco.png",
+    icon = "__zzz-GalacticProtocol__/graphics/technology/platform-silo.png",
     icon_size = 256,
     essential = true,
     effects =
@@ -45,6 +45,10 @@ data:extend({
       {
         type = "unlock-recipe",
         recipe = "gp-oxygene-bottle-empty"
+      },
+      {
+        type = "unlock-recipe",
+        recipe = "gp-oxygene-bottle"
       },
     },
     prerequisites = { "space-science-pack", "quantum-processor" },
@@ -362,7 +366,7 @@ data:extend({
     }
   },
   {
-    name = "gp-hydogen-slush",
+    name = "gp-hydrogen-slush",
     type = "technology",
 
     icon = "__zzz-GalacticProtocol__/graphics/technology/hydogen-slush.png",
@@ -371,7 +375,7 @@ data:extend({
     {
       {
         type = "unlock-recipe",
-        recipe = "gp-hydogen-slush"
+        recipe = "gp-hydrogen-slush"
       },
     },
     prerequisites = { "gp-helium-liquefaction", "cryogenic-plant" },
@@ -634,7 +638,7 @@ data:extend({
       },
     },
 
-    prerequisites = { "gp-titanium-processing-1", "gp-hydogen-slush" },
+    prerequisites = { "gp-titanium-processing-1", "gp-hydrogen-slush" },
     unit =
     {
       count = 5000,
@@ -841,7 +845,7 @@ data:extend({
     }
   },
    {
-    name = "gp-hyrogen-bomb",
+    name = "gp-hydrogen-bomb",
     type = "technology",
 
     icon = "__zzz-GalacticProtocol__/graphics/technology/hydrogen-bomb.png",
@@ -850,7 +854,7 @@ data:extend({
     {
       {
         type = "unlock-recipe",
-        recipe = "gp-plasma-pipe"
+        recipe = "gp-hydrogen-bomb"
       },
     },
 
@@ -867,6 +871,37 @@ data:extend({
         { "space-science-pack",           1 },
         { "agricultural-science-pack",    1 },
         { "electromagnetic-science-pack", 1 },
+      },
+      time = 60
+    }
+  },
+  {
+    name = "gp-crystal-soil",
+    type = "technology",
+
+    icon = "__zzz-GalacticProtocol__/graphics/technology/crystal-soil.png",
+    icon_size = 256,
+    effects =
+    {
+      {
+        type = "unlock-recipe",
+        recipe = "gp-crystal-soil"
+      },
+    },
+
+    prerequisites = { "gp-crystal-processing","promethium-science-pack-gp" },
+    unit =
+    {
+      count = 1000,
+      ingredients =
+      {
+        { "automation-science-pack",      1 },
+        { "logistic-science-pack",        1 },
+        { "chemical-science-pack",        1 },
+        { "utility-science-pack",         1 },
+        { "space-science-pack",           1 },
+        { "agricultural-science-pack",    1 },
+        { "promethium-science-pack",      1 },
       },
       time = 60
     }
