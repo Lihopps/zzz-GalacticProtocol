@@ -37,24 +37,72 @@ local CONFIG = {
   size = { min_width = 24, max_width = 96, min_height = 24, max_height = 96 },
   max_extent = 160,          -- étendue maximale (largeur ET hauteur) de la grille de travail
   max_north = 190,           -- limite d'extension vers le nord depuis le centre du hub (moteur : 200)
-  min_passage_width = 2,     -- largeur minimale exigée des passages (1 = pas de contrôle)
+  min_passage_width = 3,     -- largeur minimale exigée des passages (1 = pas de contrôle)
 
   density = { min = 0.20, max = 0.65 },     -- taux d'occupation visé (par la seed)
-  decorations = { min = 0, max = 80 },      -- quantité de décorations (nombre d'entités)
+  decorations ={ min = 0, max = 20 },-- { min = 0, max = 80 },      -- quantité de décorations (nombre d'entités)
 
   -- Modules activables. "foundations" = false => uniquement la fondation de départ du hub.
   modules = {
-    foundations = true, buildings = true, groups = true, belts = true, pipes = true,
-    defenses = true, cargo = true, decorations = true, lighting = true, periphery = true,
+    foundations = true, 
+    buildings = true, 
+    groups = true, 
+    belts = true, 
+    pipes = true,
+    defenses = true, 
+    cargo = true, 
+    decorations = true, 
+    lighting = true, 
+    periphery = true,
+    thrusters = true,   -- propulseurs posés au bord sud de la plateforme
+    rooms = true,       -- salles délimitées par des murs, avec au moins une porte (gate)
+  },
+
+  -- Salles (rooms) : enceinte rectangulaire de murs (1 tuile) + intérieur meublé par les groupes.
+  rooms = {
+    wall_entity = "stone-wall",   -- mur utilisé pour l'enceinte (sinon : premier mur 1x1 du catalogue)
+    gate_entity = "gate",         -- porte (sinon : première gate 1x1 du catalogue)
+    min_rooms = 1, max_rooms = 8, -- nombre de salles (le nombre réel dépend de la taille de la plateforme)
+    min_size = 8, max_size = 18,  -- dimensions EXTÉRIEURES (murs compris) d'une salle, en tuiles
+    min_gates = 1, max_gates = 2, -- portes par salle (au moins 1 est garantie)
+    attempts = 40,                -- tentatives de placement par salle
+    -- Orientation d'une gate selon l'axe du mur où elle est insérée : "north"/"east"/"south"/"west".
+    -- Hypothèse : mur vertical (côtés gauche/droite) -> gate "north" ; mur horizontal (haut/bas) -> "east".
+    gate_dir_vertical_wall = "north",
+    gate_dir_horizontal_wall = "east",
   },
 
   -- Liste blanche (si non vide : seuls ces prototypes) et liste noire (prioritaire).
-  whitelist = {},          -- ex: { ["assembling-machine-2"] = true }
+  whitelist = {
+    ["stone-wall"]=true,
+    ["gate"]=true,
+    ["thruster"]=true,
+    ["gp-plasma-thruster"]=true,
+    ["lamp"]=true,
+    ["cargo-bay"]=true,
+    ["solar-panel"]=true,
+    ["fusion-reactor"]=true,
+    ["fusion-generator"]=true,
+    ["assembling-machine-3"]=true,
+    ["foundry"]=true,
+    ["oil-refinery"]=true,
+    ["electromagnetic-plant"]=true,
+
+  },          -- ex: { ["assembling-machine-2"] = true }
   blacklist = {            -- prototypes jamais sélectionnés (en plus de la logique de compatibilité)
-    ["rocket-silo"] = true, ["cargo-landing-pad"] = true, ["offshore-pump"] = true,
-    ["pumpjack"] = true, ["agricultural-tower"] = true, ["lightning-rod"] = true,
-    ["lightning-attractor"] = true, ["electric-mining-drill"] = true,
-    ["burner-mining-drill"] = true, ["big-mining-drill"] = true, ["landmine"] = true,
+    ["rocket-silo"] = true, 
+    ["cargo-landing-pad"] = true, 
+    ["offshore-pump"] = true,
+    ["pumpjack"] = true,
+    ["agricultural-tower"] = true, 
+    ["lightning-rod"] = true,
+    ["lightning-attractor"] = true, 
+    ["electric-mining-drill"] = true,
+    ["burner-mining-drill"] = true, 
+    ["big-mining-drill"] = true, 
+    ["landmine"] = true,
+    ["gp-star-factory-proxy"]=true,
+    ["gp-harvester"]=true
   },
 
   -- Types de prototypes -> familles (seules ces familles sont envisagées).
@@ -67,11 +115,17 @@ local CONFIG = {
     technical  = { "radar", "roboport", "solar-panel", "accumulator", "beacon", "reactor",
                    "generator", "boiler", "fusion-reactor", "fusion-generator" },
     cargo      = { "cargo-bay" },
+    thruster   = { "thruster" },
     lighting   = { "lamp" },
     wall       = { "wall" },
+    gate       = { "gate" },
     debris     = { "simple-entity-with-owner", "simple-entity-with-force" },
   },
+  -- Forçage de famille par nom de prototype (propulseurs de mods dont le type n'est pas "thruster").
+  name_to_family = { ["gp-plasma-thruster"] = "thruster" },
+  empty_space_tile = "empty-space",   -- tuile du vide : ses couches de collision servent à évaluer les règles de tuiles
   max_entity_tiles = 12,   -- côté maximal (tuiles) d'une entité candidate
+  vessel_bias = 1,--0.85,      -- probabilité de tirer un archétype "vaisseau / station" (sinon forme abstraite)
 
   -- Valeurs de propriétés de surface d'une plateforme utilisées pour évaluer les
   -- surface_conditions des prototypes. Une condition portant sur une propriété absente
@@ -239,6 +293,28 @@ local function draw_line(g, m, ax, ay, bx, by, r, rnd)
     brush(g, m, round(ax + (bx - ax) * t), round(ay + (by - ay) * t), r, rnd)
   end
 end
+
+-- Remplissage d'un polygone (test du centre de cellule, règle pair-impair). Points = coins en unités de tuile.
+local function fill_poly(g, m, pts)
+  local x0, y0, x1, y1 = math.huge, math.huge, -math.huge, -math.huge
+  for _, p in ipairs(pts) do x0 = min(x0, p[1]); x1 = max(x1, p[1]); y0 = min(y0, p[2]); y1 = max(y1, p[2]) end
+  for y = floor(y0), ceil(y1) do
+    for x = floor(x0), ceil(x1) do
+      local px, py = x + 0.5, y + 0.5
+      local inside = false
+      local j = #pts
+      for i = 1, #pts do
+        local xi, yi, xj, yj = pts[i][1], pts[i][2], pts[j][1], pts[j][2]
+        if (yi > py) ~= (yj > py) and px < (xj - xi) * (py - yi) / (yj - yi) + xi then inside = not inside end
+        j = i
+      end
+      if inside then put(g, m, x, y) end
+    end
+  end
+end
+
+-- Coordonnée "repliée" : tuile -> distance au plan de symétrie (>= 0), identique des deux côtés.
+local function fold(v) if v >= 0 then return v end return -v - 1 end
 
 -- Composantes connexes (4-voisinage)
 local function components(g, m)
@@ -411,8 +487,40 @@ local function direction_values()
   return { d.north, d.east, d.south, d.west }
 end
 
+-- CollisionMask (runtime) -> ensemble {couche=true}, ou nil si illisible.
+local function mask_layers(mask)
+  if mask == nil then return nil end
+  local layers, ok = safe_read(mask, "layers")
+  if not ok or layers == nil then return nil end
+  local set = {}
+  for k, v in pairs(layers) do if v then set[k] = true end end
+  return set
+end
+
+local function intersects(a, b)
+  for k in pairs(a) do if b[k] then return true end end
+  return false
+end
+
+-- tile_buildability_rules (runtime) -> règles normalisées, ou nil si illisibles.
+-- Sémantique (doc officielle) : "area" relative au centre de l'entité ; chaque tuile recouverte doit
+-- entrer en collision avec required_tiles (si présent) et ne doit PAS entrer en collision avec colliding_tiles.
+local function parse_rules(rules)
+  local out = {}
+  for _, r in ipairs(rules) do
+    local x1, y1, x2, y2 = read_box(safe_read(r, "area"))
+    if not x1 then return nil end
+    local req, col = safe_read(r, "required_tiles"), safe_read(r, "colliding_tiles")
+    local rq, cl
+    if req ~= nil then rq = mask_layers(req); if rq == nil then return nil end end
+    if col ~= nil then cl = mask_layers(col); if cl == nil then return nil end end
+    out[#out + 1] = { x1 = x1, y1 = y1, x2 = x2, y2 = y2, req = rq, col = cl }
+  end
+  return out
+end
+
 -- Évalue un prototype d'entité. Retourne (entry) ou (nil, raison).
-local function evaluate_entity(name, proto, family)
+local function evaluate_entity(name, proto, family, cat)
   if CONFIG.blacklist[name] then return nil, "liste noire" end
   if next(CONFIG.whitelist) ~= nil and not CONFIG.whitelist[name] then return nil, "hors liste blanche" end
 
@@ -444,17 +552,32 @@ local function evaluate_entity(name, proto, family)
   local ok, why = surface_ok(proto)
   if not ok then return nil, why end
 
-  -- Règles de tuiles spécifiques (propulseurs, collecteurs...) : non évaluables abstraitement.
+  -- Règles de tuiles (propulseurs, cargo bays...) : évaluées sur la grille abstraite (voir rules_ok).
   local rules, rok = safe_read(proto, "tile_buildability_rules")
-  if rok and rules ~= nil and #rules > 0 then return nil, "tile_buildability_rules non évaluables" end
+  local parsed
+  if rok and rules ~= nil and #rules > 0 then
+    if not (cat.empty_layers and next(cat.tile_layers) ~= nil) then
+      return nil, "règles de tuiles: couches de collision des tuiles illisibles"
+    end
+    parsed = parse_rules(rules)
+    if not parsed then return nil, "tile_buildability_rules illisibles" end
+  end
 
   local sd = safe_read(proto, "supports_direction")
+  if parsed then sd = false end   -- règles évaluées pour l'orientation native uniquement
   local entry = {
     name = name, type = proto.type, family = family, w = w, h = h,
     supports_direction = sd and true or false,
     dirs = sd and direction_values() or { defines.direction.north },
     box = { x1, y1, x2, y2 },
   }
+  if parsed then
+    entry.rules = parsed
+    -- L'entité peut déborder sur le vide seulement si son masque de collision n'entre pas en collision
+    -- avec la tuile du vide (donnée native). Les entités sans règles exigent toujours une fondation.
+    local ml = mask_layers(safe_read(proto, "collision_mask"))
+    entry.overhang_ok = (ml ~= nil) and not intersects(ml, cat.empty_layers)
+  end
   return entry
 end
 
@@ -466,26 +589,8 @@ function Catalog.build(report)
     cat.by_family[fam] = {}
   end
 
-  local names = {}
-  for name in pairs(prototypes.entity) do names[#names + 1] = name end
-  table.sort(names)
-  cat.counts.entities_total = #names
-
-  for _, name in ipairs(names) do
-    local proto = prototypes.entity[name]
-    local fam = type_to_family[proto.type]
-    if fam then
-      local entry, why = evaluate_entity(name, proto, fam)
-      if entry then
-        cat.by_name[name] = entry
-        local l = cat.by_family[fam]; l[#l + 1] = entry
-      else
-        cat.rejected[why] = (cat.rejected[why] or 0) + 1
-      end
-    end
-  end
-
-  -- Tuiles : analyse de prototypes.tile, sélection des fondations disponibles.
+  -- Tuiles : analyse de prototypes.tile, fondations disponibles et couches de collision.
+  cat.tile_layers = {}
   local tnames = {}
   for name in pairs(prototypes.tile) do tnames[#tnames + 1] = name end
   table.sort(tnames)
@@ -498,6 +603,33 @@ function Catalog.build(report)
         Report.warn(report, "tuile " .. tn .. " non utilisable dans un blueprint")
       else
         cat.tiles[#cat.tiles + 1] = tn
+        local l = mask_layers(safe_read(tp, "collision_mask"))
+        if l then cat.tile_layers[tn] = l end
+      end
+    end
+  end
+  local et = prototypes.tile[CONFIG.empty_space_tile]
+  cat.empty_layers = et and mask_layers(safe_read(et, "collision_mask")) or nil
+  if not cat.empty_layers then
+    Report.warn(report, "tuile du vide '" .. CONFIG.empty_space_tile .. "' illisible : les entités à règles de tuiles (propulseurs) sont exclues")
+  end
+
+  local names = {}
+  for name in pairs(prototypes.entity) do names[#names + 1] = name end
+  table.sort(names)
+  cat.counts.entities_total = #names
+
+  for _, name in ipairs(names) do
+    local proto = prototypes.entity[name]
+    local fam = CONFIG.name_to_family[name] or type_to_family[proto.type]
+    if fam and cat.by_family[fam] then
+      local entry, why = evaluate_entity(name, proto, fam, cat)
+      if entry then
+        cat.by_name[name] = entry
+        local l = cat.by_family[fam]; l[#l + 1] = entry
+      else
+        cat.rejected[why] = (cat.rejected[why] or 0) + 1
+        if fam == "thruster" then Report.note(report, "propulseur rejeté : " .. name .. " (" .. why .. ")") end
       end
     end
   end
@@ -551,6 +683,16 @@ local function make_identity(seed, rng)
   local akeys = sorted_keys(arch)
   id.archetype = rng.weighted(akeys, function(k) return arch[k] end)
 
+  -- Vaisseaux et stations : archétypes à structure fonctionnelle (proue, coque, ailes, moteurs, rayons...)
+  id.vessel = nil
+  if rng.chance(CONFIG.vessel_bias) then
+    local vk = { "frigate", "cruiser", "station_spoked", "station_truss" }
+    local vw = { frigate = 0.8 + w.organic * 0.6, cruiser = 0.8 + w.industrial, station_spoked = 0.6 + w.geometric * 1.5,
+                 station_truss = 0.6 + w.industrial + w.geometric * 0.5 }
+    id.archetype = rng.weighted(vk, function(k) return vw[k] end)
+    id.vessel = id.archetype
+  end
+
   -- Symétrie
   local sym = {
     none = 0.6 + w.organic * 2, partial = 0.8, axial_v = 0.5 + w.geometric * 2,
@@ -559,6 +701,8 @@ local function make_identity(seed, rng)
   if id.archetype == "radial" then sym.radial = sym.radial + 2 end
   local skeys = sorted_keys(sym)
   id.symmetry = rng.weighted(skeys, function(k) return sym[k] end)
+  if id.vessel == "frigate" or id.vessel == "cruiser" then id.symmetry = "axial_v"
+  elseif id.vessel then id.symmetry = "axial_both" end
 
   -- Dimensions
   local S = CONFIG.size
@@ -577,6 +721,7 @@ local function make_identity(seed, rng)
   id.deco_level = rng.float()
   id.transport_level = rng.float()
   id.void_chance = rng.range(0, 0.22)
+  if id.vessel then id.group_ratio = rng.range(0.7, 0.95); id.void_chance = 0 end
   id.bridge_width = rng.int(CONFIG.geometry.bridge_min_width, CONFIG.geometry.bridge_max_width)
 
   -- Biais de familles (fréquence des types de bâtiments)
@@ -588,6 +733,7 @@ local function make_identity(seed, rng)
 
   id.net_style = rng.pick({ "orthogonal", "organic", "branched", "hybrid" })
   id.periphery_style = rng.pick({ "walls", "lamps", "mixed", "bare" })
+  if id.vessel then id.periphery_style = rng.pick({ "walls", "mixed" }) end
   id.name = string.format("%s%s / %s / %s", id.primary, id.secondary and ("+" .. id.secondary) or "", id.archetype, id.symmetry)
   return id
 end
@@ -752,6 +898,198 @@ function SHAPES.widened(c)
     pos = pos + sy * 2 + rng.int(3, 14)
   end
   c.stats.extensions = c.stats.extensions + pods
+end
+
+-- ---------------------------------------------------------------------------
+-- Vaisseaux et stations. Les formes sont dessinées sur un seul côté puis symétrisées ;
+-- elles fournissent aussi des "régions" fonctionnelles (proue, moteurs, ailes solaires, modules...)
+-- qui deviennent les zones architecturales.
+-- ---------------------------------------------------------------------------
+local function make_ship(c, small)
+  local g, m, rng, id = c.g, c.m, c.rng, c.identity
+  local E = g.E
+  local mw, mh = CONFIG.size.min_width, CONFIG.size.min_height
+  local Ltot = clamp(max(id.W, id.H), max(40, mh), 2 * E - 28)
+  if small then Ltot = clamp(floor(Ltot * 0.75), max(36, mh), 2 * E - 28) end
+  local hwid = clamp(round(min(id.W, id.H) * rng.range(0.14, 0.24)), 5, 16)
+  if small then hwid = clamp(hwid, 5, 9) end
+  local yt = -floor(Ltot * 0.55)
+  local ys = yt + Ltot - 1
+  local bowfrac, curve = rng.range(0.28, 0.40), rng.range(0.55, 1.1)
+  local flare = rng.int(-1, 2)
+  local function hullhw(y)
+    if y < yt or y > ys then return nil end
+    local u = (y - yt) / (ys - yt)
+    if u < bowfrac then return max(1, round(hwid * (u / bowfrac) ^ curve)) end
+    if u > 0.88 then return max(2, hwid + flare) end
+    return hwid
+  end
+  for y = yt, ys do local h = hullhw(y); fill_rect(g, m, -h, y, h - 1, y) end
+
+  -- ailes en flèche
+  local nw = small and rng.int(0, 1) or rng.int(1, 2)
+  if nw == 0 and 2 * hwid < mw then nw = 1 end
+  for k = 1, nw do
+    local wa = yt + floor(Ltot * rng.range(0.38, 0.5)) + (k - 1) * floor(Ltot * 0.2)
+    local wb = wa + floor(Ltot * rng.range(0.14, 0.24))
+    local span = rng.int(6, 18)
+    if k == 1 and 2 * (hwid + span) < mw then span = ceil(mw / 2) - hwid + 1 end
+    local sweep, chord = rng.int(0, 12), rng.int(3, 6)
+    fill_poly(g, m, { { hwid - 2, wa }, { hwid - 2, wb }, { hwid + span, wb + sweep }, { hwid + span, wb + sweep - chord } })
+    c.stats.extensions = c.stats.extensions + 1
+  end
+
+  -- nacelles moteurs au sud
+  local engines = rng.int(1, 3)
+  local ew = rng.int(3, 6)
+  local room = max(0, E - 2 - ys)
+  local th = c.thruster
+  if th then
+    -- nacelles exactement aussi larges que le propulseur, toutes avec le même bord sud (plat),
+    -- pour que les règles de tuiles du propulseur puissent être satisfaites.
+    local tw, thh = th.w, th.h
+    local el = min(room, thh + rng.int(1, 5))
+    local x0 = rng.int(0, 2)
+    for _ = 1, engines do
+      fill_rect(g, m, x0, ys - 1, x0 + tw - 1, ys + el)
+      c.stats.extensions = c.stats.extensions + 1
+      x0 = x0 + tw + rng.int(0, 2)
+    end
+    if tw % 2 == 0 and rng.chance(0.5) then  -- nacelle centrale (symétrique seulement si largeur paire)
+      fill_rect(g, m, -tw / 2, ys - 1, tw / 2 - 1, ys + el)
+      c.stats.extensions = c.stats.extensions + 1
+    end
+  else
+    if rng.chance(0.55) then
+      local hwe = max(2, floor(ew / 2) + 1)
+      fill_rect(g, m, -hwe, ys - 1, hwe - 1, ys + min(room, rng.int(5, 12)))
+      c.stats.extensions = c.stats.extensions + 1
+    end
+    for i = 1, engines do
+      local xc = round(hwid * (0.35 + 0.6 * (i - 1) / max(1, engines)))
+      local e2 = floor(ew / 2)
+      fill_rect(g, m, max(0, xc - e2), ys - 1, xc + e2, ys + min(room, max(3, rng.int(5, 12) + rng.int(-2, 3))))
+      c.stats.extensions = c.stats.extensions + 1
+    end
+  end
+
+  local bow_end = yt + floor(Ltot * 0.27)
+  local eng_start = ys - floor(Ltot * 0.16)
+  c.vessel = {
+    kind = small and "frigate" or "cruiser", conduit_v = true,
+    regions = {
+      { type = "bow", test = function(x, y) return y < bow_end end },
+      { type = "engine", test = function(x, y) return y > eng_start end },
+      { type = "solar", test = function(x, y) local h = hullhw(y); return h == nil or fold(x) >= h + 1 end },
+      { type = "midship", test = function() return true end },
+    },
+  }
+end
+function SHAPES.frigate(c) make_ship(c, true) end
+function SHAPES.cruiser(c) make_ship(c, false) end
+
+function SHAPES.station_spoked(c)
+  local g, m, rng, id = c.g, c.m, c.rng, c.identity
+  local E = g.E
+  local rx = clamp(floor(id.W / 2), 18, E - 14)
+  local ry = clamp(floor(id.H / 2), 18, E - 14)
+  local rc = rng.int(6, 9)
+  local a = rng.int(1, 3)
+  fill_rect(g, m, 0, 0, rc - 1, rc - 1)                     -- noyau
+  fill_rect(g, m, 0, 0, rx, a - 1)                           -- rayon horizontal
+  fill_rect(g, m, 0, 0, a - 1, ry)                           -- rayon vertical
+  local rp = rng.int(4, 7)
+  local rnd = c.round
+  local pods = { { rx, 0 }, { 0, ry } }
+  local ph = rng.int(3, 4)
+  local sl = rng.int(8, 16)
+  local diag = rng.chance(0.5)
+  if diag then
+    local d = floor(min(rx, ry) * 0.62)
+    draw_line(g, m, 0, 0, d, d, a, false)
+    pods[#pods + 1] = { d, d }
+  end
+  for _, p in ipairs(pods) do
+    if rnd then fill_ellipse(g, m, p[1], p[2], rp, rp) else fill_rect(g, m, p[1] - rp, p[2] - rp, p[1] + rp - 1, p[2] + rp - 1) end
+  end
+  -- ailes solaires : dalles perpendiculaires aux rayons, collées aux modules d'extrémité
+  local ylim, xlim = E - 3, E - 3
+  local sy1 = min(ylim, rp - 1 + sl)
+  fill_rect(g, m, rx - ph, rp - 1, rx + ph, sy1)             -- dalle verticale au bout du rayon horizontal
+  local sx1 = min(xlim, rp - 1 + sl)
+  fill_rect(g, m, rp - 1, ry - ph, sx1, ry + ph)             -- dalle horizontale au bout du rayon vertical
+  c.stats.extensions = c.stats.extensions + #pods * 2
+
+  local ptypes = rng.shuffle({ "industrial", "storage", "technical", "defense" })
+  local regions = {
+    { type = "solar", test = function(x, y)
+        local fx, fy = fold(x), fold(y)
+        return (fx >= rx - ph and fx <= rx + ph and fy >= rp and fy <= sy1) or (fy >= ry - ph and fy <= ry + ph and fx >= rp and fx <= sx1)
+      end },
+  }
+  for k, p in ipairs(pods) do
+    local px, py, t = p[1], p[2], ptypes[((k - 1) % #ptypes) + 1]
+    regions[#regions + 1] = { type = t, test = function(x, y)
+      local fx, fy = fold(x), fold(y)
+      if rnd then return (fx - px) ^ 2 + (fy - py) ^ 2 <= (rp + 0.5) ^ 2 end
+      return abs(fx - px) <= rp and abs(fy - py) <= rp
+    end }
+  end
+  regions[#regions + 1] = { type = "spine", test = function() return true end }
+  c.vessel = { kind = "station_spoked", conduit_v = true, conduit_h = true, regions = regions }
+end
+
+function SHAPES.station_truss(c)
+  local g, m, rng, id = c.g, c.m, c.rng, c.identity
+  local E = g.E
+  local Lt = clamp(floor(max(id.W, id.H) / 2), 22, E - 10)
+  local t = rng.int(1, 2)
+  local rc = rng.int(6, 9)
+  fill_rect(g, m, 0, 0, rc - 1, rc - 1)
+  fill_rect(g, m, 0, 0, t - 1, Lt)                            -- poutre centrale
+  local regions = {}
+  local nb = rng.int(1, 3)
+  local solar_tests, pod_defs = {}, {}
+  local ph = rng.int(3, 5)
+  for k = 1, nb do
+    local yk = floor(Lt * k / (nb + 0.6))
+    if yk >= rc + 3 then
+      local Xk = rng.int(12, min(E - 8, 32))
+      fill_rect(g, m, 0, yk, Xk, yk + 1)                      -- traverse
+      local sl = rng.int(5, 10)
+      local y0s, y1s = max(0, yk - sl), min(E - 3, yk + sl)
+      fill_rect(g, m, Xk - ph, y0s, Xk + ph, y1s)             -- réseau de panneaux solaires
+      solar_tests[#solar_tests + 1] = { Xk - ph, Xk + ph, y0s, y1s }
+      c.stats.extensions = c.stats.extensions + 1
+    end
+  end
+  -- modules pressurisés le long de la poutre
+  local ptypes = rng.shuffle({ "industrial", "storage", "technical", "defense" })
+  local y = rc + 2 + rng.int(0, 4)
+  local k = 0
+  while y < Lt - 6 and k < 6 do
+    local pw, phh = rng.int(5, 9), rng.int(5, 9)
+    fill_rect(g, m, 0, y, pw, y + phh - 1)
+    pod_defs[#pod_defs + 1] = { t + 0, pw, y, y + phh - 1, ptypes[(k % #ptypes) + 1] }
+    k = k + 1
+    y = y + phh + rng.int(2, 6)
+  end
+  fill_ellipse(g, m, 0, Lt, rng.int(4, 7), rng.int(4, 7))     -- module d'extrémité
+  c.stats.extensions = c.stats.extensions + #pod_defs + 1
+  regions[1] = { type = "solar", test = function(x, yy)
+    local fx, fy = fold(x), fold(yy)
+    for _, s in ipairs(solar_tests) do if fx >= s[1] and fx <= s[2] and fy >= s[3] and fy <= s[4] then return true end end
+    return false
+  end }
+  for _, pd in ipairs(pod_defs) do
+    regions[#regions + 1] = { type = pd[5], test = function(x, yy)
+      local fx, fy = fold(x), fold(yy)
+      return fx >= pd[1] and fx <= pd[2] and fy >= pd[3] and fy <= pd[4]
+    end }
+  end
+  regions[#regions + 1] = { type = "defense", test = function(x, yy) return fold(yy) >= Lt - 3 end }
+  regions[#regions + 1] = { type = "spine", test = function() return true end }
+  c.vessel = { kind = "station_truss", conduit_v = true, regions = regions }
 end
 
 -- Contours : lissage organique, érosion par bruit, encoches, excroissances.
@@ -936,7 +1274,7 @@ local function build_foundation(S, hub_w, hub_h)
   local core = { -hwh - 1, -hhh - 1, hwh, hhh }   -- 10x10 pour un hub 8x8 (fondation de départ native)
   local hub_idx = gidx(g, 0, 0)
 
-  local m
+  local m, lastc
   local stats = { extensions = 0, islands = 0, bridges = 0, holes_filled = 0, narrow_fixed = 0, attempts = 0 }
 
   for attempt = 1, cfg.limits.shape_attempts do
@@ -944,13 +1282,14 @@ local function build_foundation(S, hub_w, hub_h)
     stats.extensions, stats.islands, stats.bridges, stats.holes_filled, stats.narrow_fixed = 0, 0, 0, 0, 0
     local rng = Rng.new(S.seed, "shape", attempt)
     m = layer(g, 0)
-    local c = { g = g, m = m, rng = rng, hw = floor(id.W / 2), hh = floor(id.H / 2), round = id.round, stats = stats,
+    local c = { g = g, m = m, rng = rng, identity = id, hw = floor(id.W / 2), hh = floor(id.H / 2), round = id.round, stats = stats, thruster = S.thruster,
                 noise_seed = derive_seed(S.seed, "noise", attempt) % 1000003 }
     c.hw = clamp(c.hw, 8, E); c.hh = clamp(c.hh, 8, E)
 
+    lastc = c
     if cfg.modules.foundations then
       SHAPES[id.archetype](c)
-      apply_contour(c, id)
+      if not c.vessel then apply_contour(c, id) end
     end
     -- noyau obligatoire
     fill_rect(g, m, core[1], core[2], core[3], core[4])
@@ -995,6 +1334,7 @@ local function build_foundation(S, hub_w, hub_h)
     Report.note(rep, "forme trop petite (" .. stats.width .. "x" .. stats.height .. "), nouvelle tentative déterministe")
   end
   S.found = m
+  S.vessel = lastc and lastc.vessel or nil
   S.shape_stats = stats
 end
 
@@ -1008,20 +1348,47 @@ local function dims(entry, dir)
   return entry.w, entry.h
 end
 
-local function fits(S, lx, ly, w, h, zid, allow_resv)
+-- Évalue les tile_buildability_rules natives d'une entité à l'emplacement (lx,ly,w,h) sur la grille abstraite.
+-- Une tuile "fondation" porte les couches de collision de la tuile de fondation ; toute autre
+-- cellule (y compris hors grille) porte celles de la tuile du vide.
+local function rules_ok(S, entry, lx, ly, w, h)
+  local rules = entry.rules
+  if not rules then return true end
+  local fl, el = S.tile_layers and S.tile_layers.foundation, S.tile_layers and S.tile_layers.empty
+  if not (fl and el) then return false end
+  local g = S.g
+  local cx, cy = lx + w / 2, ly + h / 2
+  local eps = 1e-6
+  for _, r in ipairs(rules) do
+    local xa, xb = floor(cx + r.x1 + eps), ceil(cx + r.x2 - eps) - 1
+    local ya, yb = floor(cy + r.y1 + eps), ceil(cy + r.y2 - eps) - 1
+    for y = ya, yb do
+      for x = xa, xb do
+        local layers = (inb(g, x, y) and S.found[gidx(g, x, y)] == 1) and fl or el
+        if r.req and not intersects(layers, r.req) then return false end
+        if r.col and intersects(layers, r.col) then return false end
+      end
+    end
+  end
+  return true
+end
+
+local function fits(S, lx, ly, w, h, zid, allow_resv, entry)
   local g = S.g
   S.fit_calls = S.fit_calls + 1
   if lx < g.x0 or ly < g.y0 or lx + w - 1 > g.x1 or ly + h - 1 > g.y1 then return false end
   local found, occ, zone, resv = S.found, S.occ, S.zone, S.resv
+  local overhang = entry and entry.overhang_ok
   for y = ly, ly + h - 1 do
     local base = (y - g.y0) * g.w - g.x0 + 1
     for x = lx, lx + w - 1 do
       local i = base + x
-      if found[i] ~= 1 or occ[i] ~= 0 then return false end
+      if (found[i] ~= 1 and not overhang) or occ[i] ~= 0 then return false end
       if zid and zone[i] ~= zid then return false end
       if resv[i] and not allow_resv then return false end
     end
   end
+  if entry and entry.rules and not rules_ok(S, entry, lx, ly, w, h) then return false end
   return true
 end
 
@@ -1074,7 +1441,7 @@ local function try_commit_slots(S, rng, slots, meta, use_symmetry)
       for _, s in ipairs(set) do
         local w, h = dims(s.entry, s.dir)
         if not budget_left(S) then return false end
-        if not fits(S, s.lx, s.ly, w, h, meta.zone, meta.allow_resv) then return false end
+        if not fits(S, s.lx, s.ly, w, h, meta.zone, meta.allow_resv, s.entry) then return false end
         for y = s.ly, s.ly + h - 1 do
           for x = s.lx, s.lx + w - 1 do
             local i = gidx(g, x, y)
@@ -1114,6 +1481,12 @@ local ZONE_TYPES = {
   outpost    = { fam = { technical = 2, storage = 2, defense = 2, production = 1 }, density = 0.4, groups = { "cluster", "row" } },
   cargo      = { fam = { cargo = 8, storage = 2 }, density = 0.7, groups = { "block", "row" } },
   void       = { fam = {}, density = 0, groups = {} },
+  -- zones propres aux vaisseaux / stations
+  bow     = { fam = { defense = 4, technical = 3 }, density = 0.6, groups = { "perimeter", "cluster", "row" } },
+  engine  = { fam = { production = 4, technical = 3, storage = 2 }, density = 0.85, groups = { "comb", "block", "row" } },
+  midship = { fam = { storage = 5, technical = 2, production = 1 }, density = 0.8, groups = { "block", "row", "cluster" } },
+  solar   = { fam = { technical = 1 }, density = 0.9, groups = { "block", "row" }, prefer = { ["solar-panel"] = true, ["accumulator"] = true } },
+  spine   = { fam = { technical = 1, storage = 1 }, density = 0.25, groups = { "row" } },
 }
 
 local function build_zones(S)
@@ -1136,6 +1509,20 @@ local function build_zones(S)
     end
   end
   local K = 0
+  if S.vessel then
+    local regions = S.vessel.regions
+    for k, reg in ipairs(regions) do S.zones[k + 1] = { id = k + 1, cells = {}, used = 0, type = reg.type } end
+    for _, i in ipairs(pool) do
+      local x, y = gxy(g, i)
+      for k, reg in ipairs(regions) do
+        if reg.test(x, y) then
+          S.zone[i] = k + 1
+          local zc = S.zones[k + 1].cells; zc[#zc + 1] = i
+          break
+        end
+      end
+    end
+  else
   if #pool > 0 then
     K = clamp(round(sqrt(#pool) / rng.range(5, 9)), CONFIG.geometry.zone_min, CONFIG.geometry.zone_max)
     K = min(K, #pool)
@@ -1195,6 +1582,7 @@ local function build_zones(S)
     end
     if bestz then bestz.type = "defense" end
   end
+  end -- fin du découpage non-vaisseau
   for k = 1, #S.zones do
     local z = S.zones[k]
     z.ztype = ZONE_TYPES[z.type]
@@ -1220,11 +1608,16 @@ local function proto_bias(S, name)
   return b
 end
 
-local function pick_entry(S, rng, family, max_side)
+local function pick_entry(S, rng, family, max_side, prefer)
   local list = S.catalog.by_family[family]
   if not list or #list == 0 then return nil end
   local cand = {}
   for _, e in ipairs(list) do if max(e.w, e.h) <= max_side then cand[#cand + 1] = e end end
+  if prefer then
+    local pc = {}
+    for _, e in ipairs(cand) do if prefer[e.type] then pc[#pc + 1] = e end end
+    if #pc > 0 then cand = pc end
+  end
   if #cand == 0 then return nil end
   return rng.weighted(cand, function(e) return proto_bias(S, e.name) end)
 end
@@ -1236,6 +1629,35 @@ local function pick_family(S, rng, zone)
   end
   table.sort(fams)
   return rng.weighted(fams, function(f) return zone.ztype.fam[f] * (S.identity.fam_bias[f] or 1) end)
+end
+
+-- Conduits (quille) : colonnes/rangées centrales réservées avant les bâtiments,
+-- remplies ensuite par un tapis (axe 0) et un tuyau (axe -1).
+local function reserve_conduits(S)
+  local v = S.vessel
+  if not v then return end
+  local has_belt = CONFIG.modules.belts and #S.catalog.by_family.belt > 0
+  local has_pipe = CONFIG.modules.pipes and #S.catalog.by_family.pipe > 0
+  if not (has_belt or has_pipe) then return end   -- rien à y poser : la place reste utilisable
+  local g = S.g
+  for i = 1, g.n do
+    if S.found[i] == 1 and S.occ[i] == 0 and S.zone[i] ~= 1 then
+      local x, y = gxy(g, i)
+      if (v.conduit_v and (x == -1 or x == 0)) or (v.conduit_h and (y == -1 or y == 0)) then S.resv[i] = true end
+    end
+  end
+end
+
+local function release_conduits(S)
+  local v = S.vessel
+  if not v then return end
+  local g = S.g
+  for i = 1, g.n do
+    if S.resv[i] then
+      local x, y = gxy(g, i)
+      if (v.conduit_v and (x == -1 or x == 0)) or (v.conduit_h and (y == -1 or y == 0)) then S.resv[i] = false end
+    end
+  end
 end
 
 -- ============================================================================
@@ -1269,6 +1691,292 @@ local function place_cargo(S)
     end
   end
   Report.bump(S.report, "cargo_bays", placed)
+end
+
+-- Propulseurs : posés au bord sud, aux seuls emplacements où leurs règles de tuiles natives
+-- (corps sur fondation, zone d'échappement sans fondation...) sont satisfaites.
+local function place_thrusters(S)
+  if not CONFIG.modules.thrusters then return end
+  local entry = S.thruster
+  if not entry then Report.note(S.report, "aucun propulseur compatible dans le catalogue"); return end
+  local rng = Rng.new(S.seed, "thrusters")
+  local g = S.g
+  local yb = {}  -- dernière ligne de fondation par colonne
+  for x = g.x0, g.x1 do
+    for y = g.y1, g.y0, -1 do
+      if S.found[gidx(g, x, y)] == 1 then yb[x] = y; break end
+    end
+  end
+  local w, h = entry.w, entry.h
+  local cands = {}
+  for lx = g.x0, g.x1 - w + 1 do
+    local minb, ok = math.huge, true
+    for x = lx, lx + w - 1 do
+      if not yb[x] then ok = false; break end
+      minb = min(minb, yb[x])
+    end
+    if ok then
+      for d = 0, entry.overhang_ok and (h - 1) or 0 do   -- débord éventuel au-delà du bord sud
+        local ly = minb - h + 1 + d
+        if fits(S, lx, ly, w, h, nil, true, entry) then cands[#cands + 1] = { lx, ly }; break end
+      end
+    end
+  end
+  Report.bump(S.report, "thruster_candidates", #cands)
+  if #cands == 0 then
+    Report.warn(S.report, "aucun emplacement valide pour " .. entry.name .. " au bord sud (règles de tuiles non satisfaites)")
+    return
+  end
+  rng.shuffle(cands)
+  local want = rng.int(2, 6)
+  local placed = 0
+  for _, c in ipairs(cands) do
+    if placed >= want or not budget_left(S) then break end
+    local made = try_commit_slots(S, rng, { { entry = entry, lx = c[1], ly = c[2], dir = defines.direction.north } },
+      { zone = nil, allow_resv = true, role = "thruster" }, true)
+    if made then placed = placed + #made end
+  end
+  Report.bump(S.report, "thrusters", placed)
+end
+
+-- ============================================================================
+-- 13 bis. SALLES (rooms) : enceinte de murs + au moins une porte (gate), intérieur meublé ensuite
+-- ============================================================================
+local ROOM_DIRS = { north = defines.direction.north, east = defines.direction.east,
+                    south = defines.direction.south, west = defines.direction.west }
+
+-- Orientation d'une gate selon l'axe du mur (côtés gauche/droite = mur vertical).
+local function room_gate_dir(entry, rec, x, y)
+  if not entry.supports_direction then return defines.direction.north end
+  local vertical = (x == rec.lx or x == rec.lx + rec.w - 1)
+  local key = vertical and CONFIG.rooms.gate_dir_vertical_wall or CONFIG.rooms.gate_dir_horizontal_wall
+  return ROOM_DIRS[key] or defines.direction.north
+end
+
+local function rect_overlap(a, b)
+  return a.lx < b.lx + b.w and b.lx < a.lx + a.w and a.ly < b.ly + b.h and b.ly < a.ly + a.h
+end
+
+-- Choisit les cellules de porte sur l'anneau (hors coins), de préférence ouvertes sur une cellule libre.
+local function choose_gates(S, rng, spec, n)
+  local g = S.g
+  local x0, y0, x1, y1 = spec.lx, spec.ly, spec.lx + spec.w - 1, spec.ly + spec.h - 1
+  local cands = {}
+  local function add(x, y, ox, oy)
+    local score = 1
+    if inb(g, x + ox, y + oy) then
+      local oi = gidx(g, x + ox, y + oy)
+      if S.found[oi] == 1 then
+        score = 2
+        if S.occ[oi] == 0 and not S.resv[oi] then score = 3 end
+      end
+    end
+    cands[#cands + 1] = { x = x, y = y, score = score }
+  end
+  for x = x0 + 1, x1 - 1 do add(x, y0, 0, -1); add(x, y1, 0, 1) end
+  for y = y0 + 1, y1 - 1 do add(x0, y, -1, 0); add(x1, y, 1, 0) end
+  rng.shuffle(cands)
+  for k, c in ipairs(cands) do c.k = k end
+  table.sort(cands, function(a, b) if a.score ~= b.score then return a.score > b.score end return a.k < b.k end)
+  local out = {}
+  for _, c in ipairs(cands) do
+    if #out >= n then break end
+    local ok = true
+    for _, o in ipairs(out) do if abs(o[1] - c.x) + abs(o[2] - c.y) < 3 then ok = false end end
+    if ok then out[#out + 1] = { c.x, c.y } end
+  end
+  return out
+end
+
+-- Rectangle utilisable par une salle : fondation libre, non réservée, hors zone hub, solaire, vide ou autre salle.
+local function room_area_ok(S, lx, ly, w, h)
+  local g = S.g
+  S.fit_calls = S.fit_calls + 1
+  if lx < g.x0 or ly < g.y0 or lx + w - 1 > g.x1 or ly + h - 1 > g.y1 then return false end
+  for y = ly, ly + h - 1 do
+    for x = lx, lx + w - 1 do
+      local i = gidx(g, x, y)
+      if S.found[i] ~= 1 or S.occ[i] ~= 0 or S.resv[i] then return false end
+      local z = S.zones[S.zone[i]]
+      if not z or z.id == 1 or z.room or z.type == "void" or z.type == "solar" then return false end
+    end
+  end
+  return true
+end
+
+local function plan_rooms(S)
+  local rc = CONFIG.rooms
+  if not (CONFIG.modules.rooms and rc) then return end
+  local rep, g = S.report, S.g
+  local wall_e = S.catalog.by_name[rc.wall_entity]
+  if not wall_e then
+    for _, e in ipairs(S.catalog.by_family.wall) do if e.w == 1 and e.h == 1 then wall_e = e; break end end
+  end
+  local gate_e = S.catalog.by_name[rc.gate_entity]
+  if not gate_e then
+    for _, e in ipairs(S.catalog.by_family.gate) do if e.w == 1 and e.h == 1 then gate_e = e; break end end
+  end
+  if not (wall_e and wall_e.w == 1 and wall_e.h == 1) then
+    Report.warn(rep, "rooms ignorées : aucun mur 1x1 compatible ('" .. tostring(rc.wall_entity) .. "' absent ou exclu par liste blanche/noire)")
+    return
+  end
+  if not (gate_e and gate_e.w == 1 and gate_e.h == 1) then
+    Report.warn(rep, "rooms ignorées : aucune gate 1x1 compatible ('" .. tostring(rc.gate_entity) .. "' absent ou exclu par liste blanche/noire) ; chaque salle exige une porte")
+    return
+  end
+  S.room_gate_entry = gate_e
+  local rng = Rng.new(S.seed, "rooms")
+  local want = clamp(floor(sqrt(S.shape_stats.count) / 9 * rng.range(0.6, 1.4)), rc.min_rooms, rc.max_rooms)
+  local touched = {}
+  local made_rooms = 0
+
+  for _ = 1, want do
+    for _ = 1, rc.attempts do
+      if not budget_left(S) then break end
+      local elig = {}
+      for k = 2, #S.zones do
+        local z = S.zones[k]
+        if not z.room and z.type ~= "void" and z.type ~= "solar" and #z.cells >= rc.min_size * rc.min_size then elig[#elig + 1] = z end
+      end
+      local z = rng.weighted(elig, function(zz) return #zz.cells end)
+      if not z then break end
+      local cx, cy = gxy(g, z.cells[rng.int(1, #z.cells)])
+      local w0, h0 = rng.int(rc.min_size, rc.max_size), rng.int(rc.min_size, rc.max_size)
+      -- tailles dégressives autour du point tiré : grande, moyenne, minimale
+      local lx, ly, w, h
+      for _, sz in ipairs({ { w0, h0 }, { max(rc.min_size, w0 - 4), max(rc.min_size, h0 - 4) }, { rc.min_size, rc.min_size } }) do
+        for _ = 1, 3 do
+          local rx, ry = cx - rng.int(0, sz[1] - 1), cy - rng.int(0, sz[2] - 1)
+          if room_area_ok(S, rx, ry, sz[1], sz[2]) then lx, ly, w, h = rx, ry, sz[1], sz[2]; break end
+        end
+        if lx then break end
+      end
+      if lx then
+        -- zone "parente" = zone de la cellule centrale ; toutes les zones traversées perdent ces cellules
+        local pz = S.zones[S.zone[gidx(g, lx + floor(w / 2), ly + floor(h / 2))]]
+        z = pz or z
+        -- images symétriques (même zone intérieure => le contenu est lui aussi symétrique)
+        local insts = { { lx = lx, ly = ly, w = w, h = h } }
+        local sym = S.identity.symmetry
+        if sym ~= "none" and (S.identity.vessel ~= nil or rng.chance(0.6)) then
+          local imgs, ok = {}, true
+          for _, opn in ipairs(SYMMETRY_SETS[sym]) do
+            local nlx, nly, nw, nh = RECT_OPS[opn](lx, ly, w, h, 0)
+            local img = { lx = nlx, ly = nly, w = nw, h = nh, op = opn }
+            if not room_area_ok(S, nlx, nly, nw, nh) then ok = false; break end
+            for _, o in ipairs(insts) do if rect_overlap(img, o) then ok = false end end
+            for _, o in ipairs(imgs) do if rect_overlap(img, o) then ok = false end end
+            if not ok then break end
+            imgs[#imgs + 1] = img
+          end
+          if ok then for _, im in ipairs(imgs) do insts[#insts + 1] = im end
+          else Report.bump(rep, "room_symmetry_fallbacks") end
+        end
+
+        local gates = choose_gates(S, rng, insts[1], rng.int(rc.min_gates, rc.max_gates))
+        if #gates >= 1 then
+          local new_id = #S.zones + 1
+          local zone_cells = {}
+          for _, inst in ipairs(insts) do
+            for yy = inst.ly, inst.ly + inst.h - 1 do
+              for xx = inst.lx, inst.lx + inst.w - 1 do
+                local zz = S.zones[S.zone[gidx(g, xx, yy)]]
+                if zz then touched[zz.id] = zz end
+              end
+            end
+          end
+          for _, inst in ipairs(insts) do
+            local rec = { lx = inst.lx, ly = inst.ly, w = inst.w, h = inst.h, gate_ids = {}, wall_ids = {} }
+            local gset, gcells = {}, {}
+            for _, gc in ipairs(gates) do
+              local x, y = gc[1], gc[2]
+              if inst.op then x, y = CELL_OPS[inst.op](x, y) end
+              gset[gidx(g, x, y)] = true
+              gcells[#gcells + 1] = { x, y }
+            end
+            for y = inst.ly, inst.ly + inst.h - 1 do
+              for x = inst.lx, inst.lx + inst.w - 1 do
+                local i = gidx(g, x, y)
+                if x == inst.lx or x == inst.lx + inst.w - 1 or y == inst.ly or y == inst.ly + inst.h - 1 then
+                  if gset[i] then
+                    local e = commit_entity(S, gate_e, x, y, room_gate_dir(gate_e, rec, x, y), 1, 1, { role = "room_gate" })
+                    rec.gate_ids[#rec.gate_ids + 1] = e.id
+                  else
+                    local e = commit_entity(S, wall_e, x, y, defines.direction.north, 1, 1, { role = "room_wall" })
+                    rec.wall_ids[#rec.wall_ids + 1] = e.id
+                  end
+                else
+                  S.zone[i] = new_id
+                  zone_cells[#zone_cells + 1] = i
+                end
+              end
+            end
+            -- passage devant chaque porte : cellule intérieure et cellule extérieure gardées libres
+            for _, gc in ipairs(gcells) do
+              local x, y = gc[1], gc[2]
+              local ox, oy = 0, 0
+              if y == inst.ly then oy = -1 elseif y == inst.ly + inst.h - 1 then oy = 1
+              elseif x == inst.lx then ox = -1 else ox = 1 end
+              S.resv[gidx(g, x - ox, y - oy)] = true
+              if inb(g, x + ox, y + oy) then
+                local oi = gidx(g, x + ox, y + oy)
+                if S.found[oi] == 1 and S.occ[oi] == 0 then S.resv[oi] = true end
+              end
+            end
+            S.room_instances[#S.room_instances + 1] = rec
+          end
+          S.zones[new_id] = { id = new_id, type = z.type, ztype = z.ztype, cells = zone_cells, used = 0,
+                              target = clamp(z.target + 0.1, 0, 0.9), room = true, parent = z.id,
+                              max_side = max(1, min(w, h) - 2) }
+          made_rooms = made_rooms + 1
+          Report.bump(rep, "room_instances", #insts)
+          break
+        end
+      end
+    end
+  end
+
+  -- les cellules des salles (enceinte + intérieur) ne font plus partie de la zone d'origine
+  for _, z in pairs(touched) do
+    local kept = {}
+    for _, i in ipairs(z.cells) do if S.zone[i] == z.id and S.occ[i] == 0 and not S.resv[i] then kept[#kept + 1] = i end end
+    z.cells = kept
+  end
+  Report.bump(rep, "rooms", made_rooms)
+end
+
+-- Garantit au moins une gate par salle : convertit un mur (hors coin) en gate si besoin.
+local function ensure_room_gates(S)
+  local gate_e = S.room_gate_entry
+  if not gate_e then return true end
+  local all_ok = true
+  for _, rec in ipairs(S.room_instances) do
+    local alive = 0
+    for _, id in ipairs(rec.gate_ids) do
+      local e = S.entities[id]
+      if e and not e.dead then alive = alive + 1 end
+    end
+    if alive == 0 then
+      local fixed = false
+      for _, id in ipairs(rec.wall_ids) do
+        local e = S.entities[id]
+        if e and not e.dead then
+          local corner = (e.lx == rec.lx or e.lx == rec.lx + rec.w - 1) and (e.ly == rec.ly or e.ly == rec.ly + rec.h - 1)
+          if not corner then
+            e.dead = true
+            S.occ[gidx(S.g, e.lx, e.ly)] = 0
+            local ge = commit_entity(S, gate_e, e.lx, e.ly, room_gate_dir(gate_e, rec, e.lx, e.ly), 1, 1, { role = "room_gate" })
+            rec.gate_ids[#rec.gate_ids + 1] = ge.id
+            Report.bump(S.report, "corrections")
+            fixed = true
+            break
+          end
+        end
+      end
+      if not fixed then all_ok = false end
+    end
+  end
+  return all_ok
 end
 
 -- ============================================================================
@@ -1383,8 +2091,8 @@ local function build_group(S, rng, zone)
   local fam = pick_family(S, rng, zone)
   if not fam then return false end
   local ncells = #zone.cells
-  local max_side = clamp(floor(sqrt(ncells) / 2), 1, CONFIG.max_entity_tiles)
-  local entry = pick_entry(S, rng, fam, max_side)
+  local max_side = zone.max_side and clamp(zone.max_side, 1, CONFIG.max_entity_tiles) or clamp(floor(sqrt(ncells) / 2), 1, CONFIG.max_entity_tiles)
+  local entry = pick_entry(S, rng, fam, max_side, (fam == "technical") and zone.ztype.prefer or nil)
   if not entry then return false end
   local tmpl = rng.pick(zone.ztype.groups)
   local group = { id = #S.groups + 1, zone = zone.id, family = fam, template = tmpl, entities = {} }
@@ -1422,7 +2130,7 @@ local function build_group(S, rng, zone)
       local abs_slots = {}
       for k, s in ipairs(slots) do abs_slots[k] = { entry = s.entry, lx = ax + s.lx, ly = ay + s.ly, dir = s.dir } end
       local made = try_commit_slots(S, rng, abs_slots,
-        { zone = zone.id, zone_obj = zone, group = group.id, role = tmpl }, rng.chance(0.85))
+        { zone = zone.id, zone_obj = zone, group = group.id, role = tmpl }, S.identity.vessel ~= nil or rng.chance(0.85))
       if made then
         for _, e in ipairs(made) do group.entities[#group.entities + 1] = e.id end
         if lane then
@@ -1449,8 +2157,8 @@ end
 local function place_individual(S, rng, zone, role)
   local fam = pick_family(S, rng, zone)
   if not fam then return false end
-  local max_side = clamp(floor(sqrt(#zone.cells) / 3), 1, CONFIG.max_entity_tiles)
-  local entry = pick_entry(S, rng, fam, max_side)
+  local max_side = zone.max_side and clamp(zone.max_side, 1, CONFIG.max_entity_tiles) or clamp(floor(sqrt(#zone.cells) / 3), 1, CONFIG.max_entity_tiles)
+  local entry = pick_entry(S, rng, fam, max_side, (fam == "technical") and zone.ztype.prefer or nil)
   if not entry then return false end
   local lim = CONFIG.limits
   for _ = 1, lim.spot_attempts do
@@ -1465,7 +2173,7 @@ local function place_individual(S, rng, zone, role)
       for dx = -r, r do
         if max(abs(dx), abs(dy)) == r then
           local made = try_commit_slots(S, rng, { { entry = entry, lx = cx + dx, ly = cy + dy, dir = dir } },
-            { zone = zone.id, zone_obj = zone, role = role or "single" }, rng.chance(0.6))
+            { zone = zone.id, zone_obj = zone, role = role or "single" }, S.identity.vessel ~= nil or rng.chance(0.6))
           if made then return true end
         end
       end
@@ -1654,6 +2362,7 @@ local function run_networks(S)
   local id = S.identity
   local rng = Rng.new(S.seed, "networks")
   local g = S.g
+  release_conduits(S)
   local kinds = {}
   if CONFIG.modules.belts and #S.catalog.by_family.belt > 0 then kinds[#kinds + 1] = "belt" end
   if CONFIG.modules.pipes and #S.catalog.by_family.pipe > 0 then kinds[#kinds + 1] = "pipe" end
@@ -1661,6 +2370,46 @@ local function run_networks(S)
   local entries = {}
   for _, k in ipairs(kinds) do
     entries[k] = rng.weighted(S.catalog.by_family[k], function(e) return proto_bias(S, e.name) end)
+  end
+
+  -- Conduits de quille (vaisseaux/stations)
+  if S.vessel then
+    local function line(vertical, cst)
+      local cells = {}
+      if vertical then for y = g.y0, g.y1 do cells[#cells + 1] = gidx(g, cst, y) end
+      else for x = g.x0, g.x1 do cells[#cells + 1] = gidx(g, x, cst) end end
+      return cells
+    end
+    local specs = {}
+    if S.vessel.conduit_v then specs[#specs + 1] = { true, 0, "belt" }; specs[#specs + 1] = { true, -1, "pipe" } end
+    if S.vessel.conduit_h then specs[#specs + 1] = { false, 0, "belt" }; specs[#specs + 1] = { false, -1, "pipe" } end
+    for _, sp in ipairs(specs) do
+      local entry = entries[sp[3]]
+      if entry then
+        local cur = {}
+        local function flush()
+          if #cur >= 3 then
+            local path = cur
+            local x0, y0 = gxy(g, cur[1])
+            if sp[1] then  -- vertical : flux vers le nord
+              local r = {}
+              for k = #cur, 1, -1 do r[#r + 1] = cur[k] end
+              path = r
+            elseif x0 < 0 then  -- horizontal : flux vers l'extérieur
+              local r = {}
+              for k = #cur, 1, -1 do r[#r + 1] = cur[k] end
+              path = r
+            end
+            Report.bump(S.report, sp[3] .. "_conduit_tiles", place_path(S, entry, path, sp[3] == "belt", "conduit"))
+          end
+          cur = {}
+        end
+        for _, i in ipairs(line(sp[1], sp[2])) do
+          if S.found[i] == 1 and S.occ[i] == 0 then cur[#cur + 1] = i else flush() end
+        end
+        flush()
+      end
+    end
   end
 
   -- Voies des groupes en peigne
@@ -1771,7 +2520,7 @@ end
 local function place_single(S, entry, i, dir, meta)
   local x, y = gxy(S.g, i)
   local w, h = dims(entry, dir)
-  if fits(S, x, y, w, h, nil, false) then
+  if fits(S, x, y, w, h, nil, false, entry) then
     commit_entity(S, entry, x, y, dir, w, h, meta)
     return true
   end
@@ -1788,6 +2537,58 @@ local function edge_ring_cells(S, depth)
   end
   table.sort(cells, function(p, q) if p.a ~= q.a then return p.a < q.a end return p.i < q.i end)
   return cells
+end
+
+-- Feux de navigation aux extrémités (proue, bouts d'ailes, poupe / extrémités de la station).
+local function run_nav_lights(S)
+  if not S.vessel or not CONFIG.modules.lighting then return end
+  local lamps = S.catalog.by_family.lighting
+  if #lamps == 0 then return end
+  local rng = Rng.new(S.seed, "navlights")
+  local lamp = rng.weighted(lamps, function(e) return proto_bias(S, e.name) end)
+  if lamp.w ~= 1 or lamp.h ~= 1 then return end
+  local g = S.g
+  local ext = {}  -- extremums : score(i) -> meilleure cellule
+  local scorers = {
+    function(x, y) return -y * 1000 - abs(x + 0.5) end,                 -- proue
+    function(x, y) return x * 1000 - abs(y + 0.5) end,                  -- extrémité est
+    function(x, y) return -x * 1000 - abs(y + 0.5) end,                 -- extrémité ouest
+    function(x, y) return y * 1000 - abs(x + 0.5) end,                  -- poupe
+    function(x, y) return (x + y) * 1000 - abs(x - y) end,              -- diagonales
+    function(x, y) return (x - y) * 1000 - abs(x + y) end,
+    function(x, y) return (-x + y) * 1000 - abs(x + y) end,
+    function(x, y) return (-x - y) * 1000 - abs(x - y) end,
+  }
+  local best, bi = {}, {}
+  for i = 1, g.n do
+    if S.found[i] == 1 then
+      local x, y = gxy(g, i)
+      for k, f in ipairs(scorers) do
+        local v = f(x, y)
+        if not best[k] or v > best[k] then best[k], bi[k] = v, i end
+      end
+    end
+  end
+  local placed = 0
+  local seen = {}
+  for k = 1, #scorers do
+    local i = bi[k]
+    if i and not seen[i] then
+      seen[i] = true
+      local x, y = gxy(g, i)
+      -- cellule libre la plus proche (rayon 2) vers l'intérieur
+      for r = 0, 2 do
+        local done = false
+        for dy = -r, r do for dx = -r, r do
+          if not done and max(abs(dx), abs(dy)) == r and inb(g, x + dx, y + dy) then
+            if place_single(S, lamp, gidx(g, x + dx, y + dy), 0, { role = "nav_light" }) then done = true; placed = placed + 1 end
+          end
+        end end
+        if done then break end
+      end
+    end
+  end
+  Report.bump(S.report, "nav_lights", placed)
 end
 
 local function run_periphery(S)
@@ -1952,16 +2753,15 @@ local function find_bad_entities(S)
       if not why then
         for y = e.ly, e.ly + e.h - 1 do
           for x = e.lx, e.lx + e.w - 1 do
-            if not inb(g, x, y) or S.found[gidx(g, x, y)] ~= 1 then why = "hors fondations"
+            if not inb(g, x, y) or (S.found[gidx(g, x, y)] ~= 1 and not e.entry.overhang_ok) then why = "hors fondations"
             else
               local i = gidx(g, x, y)
               if grid[i] then why = "collision avec #" .. grid[i] else grid[i] = e.id end
             end
           end
         end
-      else
-        -- l'emprise du fautif n'est pas marquée
       end
+      if not why and e.entry.rules and not rules_ok(S, e.entry, e.lx, e.ly, e.w, e.h) then why = "règles de tuiles non respectées" end
       if why then bad[#bad + 1] = { e = e, why = why } end
     elseif e.id == 1 and not e.dead then
       for y = e.ly, e.ly + e.h - 1 do for x = e.lx, e.lx + e.w - 1 do grid[gidx(g, x, y)] = 1 end end
@@ -2001,6 +2801,7 @@ local function validate_and_correct(S)
     rebuild_occupancy(S)
   end
 
+  local gates_ok = ensure_room_gates(S)
   local fok = validate_foundation(S, report, true)
   local bad = find_bad_entities(S)
   Report.validation(report, "entités sur fondations, sans collision, directions valides", #bad == 0, #bad .. " problème(s)")
@@ -2010,7 +2811,13 @@ local function validate_and_correct(S)
   local poles = 0
   for _, e in ipairs(S.entities) do if not e.dead and e.entry and e.entry.type == "electric-pole" then poles = poles + 1 end end
   Report.validation(report, "aucun poteau électrique", poles == 0)
-  return fok and #bad == 0 and hubs == 1 and poles == 0
+  local gate_count = 0
+  for _, rec in ipairs(S.room_instances) do
+    for _, id in ipairs(rec.gate_ids) do local e = S.entities[id]; if e and not e.dead then gate_count = gate_count + 1; break end end
+  end
+  Report.validation(report, "chaque salle possède au moins une gate", gates_ok and gate_count == #S.room_instances,
+    gate_count .. " / " .. #S.room_instances .. " salle(s)")
+  return fok and #bad == 0 and hubs == 1 and poles == 0 and gates_ok and gate_count == #S.room_instances
 end
 
 -- ============================================================================
@@ -2099,9 +2906,11 @@ local function render_report(S, ok)
   add("Seed : " .. r.seed)
   add("Résultat : " .. (ok and "VALIDE" or "INVALIDE"))
   add("Identité architecturale : " .. S.identity.name)
+  add("  type de structure : " .. (S.identity.vessel and ("vaisseau/station (" .. S.identity.vessel .. ")") or "forme abstraite"))
   add(string.format("  style principal=%s secondaire=%s ; archétype=%s ; symétrie=%s", S.identity.primary, tostring(S.identity.secondary), S.identity.archetype, S.identity.symmetry))
   add(string.format("  complexité=%.2f densité cible=%.2f ratio groupes=%.2f réseaux=%s périphérie=%s", S.identity.complexity, S.identity.density, S.identity.group_ratio, S.identity.net_style, S.identity.periphery_style))
   local st = S.shape_stats
+  add("Propulseur : " .. (S.thruster and S.thruster.name or "aucun") .. " (posés : " .. (r.counters.thrusters or 0) .. ")")
   add(string.format("Dimensions obtenues : %d x %d (cible %d x %d) ; tuile de fondation : %s", st.width, st.height, S.identity.W, S.identity.H, S.tile_name))
   add("Nombre de fondations : " .. st.count)
   local alive = 0
@@ -2114,6 +2923,9 @@ local function render_report(S, ok)
   local ng = 0
   for _, _ in ipairs(S.groups) do ng = ng + 1 end
   add("Nombre de groupes : " .. ng)
+  local ngates = 0
+  for _, rec in ipairs(S.room_instances) do for _, id in ipairs(rec.gate_ids) do local e = S.entities[id]; if e and not e.dead then ngates = ngates + 1 end end end
+  add(string.format("Salles : %d (instances : %d) ; gates posées : %d", r.counters.rooms or 0, #S.room_instances, ngates))
   add("Nombre d'extensions (formes) : " .. st.extensions .. " dont îles reliées : " .. st.islands .. " ; passerelles : " .. st.bridges)
   add(string.format("Trous comblés : %d ; cellules épaissies : %d ; tentatives de forme : %d", st.holes_filled, st.narrow_fixed, st.attempts))
   add("Nombre de corrections : " .. (r.counters.corrections or 0))
@@ -2142,7 +2954,7 @@ end
 -- 21. PIPELINE PRINCIPAL (fonction publique unique de génération)
 -- ============================================================================
 local function run_pipeline(seed, report)
-  local S = { seed = seed, report = report, entities = {}, groups = {}, lanes = {}, bias = {},
+  local S = { seed = seed, report = report, entities = {}, groups = {}, lanes = {}, bias = {}, room_instances = {},
               counts_by_family = {}, fit_calls = 0 }
   -- 1-2 seed + analyse des prototypes
   S.catalog = Catalog.build(report)
@@ -2156,6 +2968,12 @@ local function run_pipeline(seed, report)
   local rng = Rng.new(seed, "identity")
   S.identity = make_identity(seed, rng)
   S.tile_name = rng.pick(S.catalog.tiles)
+  S.tile_layers = { foundation = S.catalog.tile_layers[S.tile_name], empty = S.catalog.empty_layers }
+  -- propulseur unique pour toute la plateforme (cohérence visuelle) ; choisi avant la forme
+  if CONFIG.modules.thrusters and #S.catalog.by_family.thruster > 0 then
+    local trng = Rng.new(seed, "thruster_pick")
+    S.thruster = trng.weighted(S.catalog.by_family.thruster, function(e) return proto_bias(S, e.name) end)
+  end
 
   -- 4-7 noyau, géométrie, fondations, connectivité
   build_foundation(S, hw, hh)
@@ -2169,12 +2987,16 @@ local function run_pipeline(seed, report)
 
   -- 8 zones
   build_zones(S)
+  reserve_conduits(S)
   -- 9-10 cargo, groupes, bâtiments
   place_cargo(S)
+  place_thrusters(S)
+  plan_rooms(S)
   run_buildings(S)
   -- 11 réseaux
   run_networks(S)
   -- 12 finitions et décoration
+  run_nav_lights(S)
   run_periphery(S)
   run_lighting(S)
   run_decorations(S)
@@ -2190,6 +3012,7 @@ end
 
 -- Seule fonction publique de génération : seed -> (chaîne Blueprint | nil, rapport)
 local function generate_platform(seed)
+  game.print("start : "..seed)
   local report = Report.new(seed)
   local ok, S, bp = pcall(run_pipeline, seed, report)
   if not ok then
@@ -2199,6 +3022,7 @@ local function generate_platform(seed)
   end
   report.text = render_report(S, S.ok)
   report.ok = S.ok
+  game.print("end : "..seed)
   return bp, report
 end
 
@@ -2214,6 +3038,92 @@ local function parse_seed(param)
   if n > 4294967295 then return nil, "seed trop grande (maximum 4294967295)" end
   return n
 end
+
+local function give_blueprint_to_player(player, blueprint_string)
+  if not (player and player.valid) then return false, "joueur invalide" end
+  if type(blueprint_string) ~= "string" or #blueprint_string == 0 then
+    return false, "chaîne blueprint vide"
+  end
+
+  -- Libère la main (remet l'objet tenu dans l'inventaire si possible)
+  player.clear_cursor()
+  local stack = player.cursor_stack
+  if not stack then return false, "pas de cursor_stack (joueur sans personnage ?)" end
+
+  if not stack.set_stack({ name = "blueprint" }) then
+    return false, "impossible d'initialiser un blueprint dans la main"
+  end
+
+  -- 0 = succès, -1 = importé avec avertissements, 1 = échec
+  local code = stack.import_stack(blueprint_string)
+  if code == 1 then
+    stack.clear()
+    return false, "chaîne blueprint invalide (import_stack a échoué)"
+  end
+  if code == -1 then
+    player.print("Blueprint importé avec des avertissements (entités inconnues ignorées ?).")
+  end
+  return true
+end
+
+local function make_blueprint_book(strings, label)
+  if type(strings) ~= "table" or #strings == 0 then return nil, "liste de blueprints vide" end
+
+  local inv = game.create_inventory(2)
+  local book, scratch = inv[1], inv[2]
+
+  local ok, result = pcall(function()
+    if not book.set_stack({ name = "blueprint-book" }) then
+      error("impossible d'initialiser le blueprint book")
+    end
+    local book_inv = book.get_inventory(defines.inventory.item_main)
+    if not book_inv then error("inventaire du livre inaccessible") end
+
+    for idx, str in ipairs(strings) do
+      scratch.clear()
+      if type(str) ~= "string" or #str == 0 then error("chaîne #" .. idx .. " vide") end
+      local code = scratch.import_stack(str)
+      if code == 1 then error("chaîne #" .. idx .. " invalide") end
+      -- insert() copie le contenu du blueprint dans une case libre du livre
+      local inserted = book_inv.insert(scratch)
+      if inserted < 1 then error("impossible d'insérer le blueprint #" .. idx .. " dans le livre") end
+    end
+
+    if label then book.label = label end
+    local str = book.export_stack()
+    if type(str) ~= "string" or #str == 0 then error("export_stack n'a rien retourné") end
+    return str
+  end)
+
+  inv.destroy()
+  if not ok then return nil, tostring(result) end
+  return result
+end
+
+local function on_generate_book(cmd)
+  local player = cmd.player_index and game.get_player(cmd.player_index) or nil
+  local function say(msg) if player then player.print(msg) else game.print(msg) end end
+
+  local seed, err = parse_seed(cmd.parameter)
+  if not seed then
+    say("[generate_platform] " .. err .. ". Usage : /" .. CONFIG.command_name .. " <seed>")
+    return
+  end
+  local bps={}
+  for i=1,30 do
+    local bp, report = generate_platform(seed+i)
+    table.insert(bps,bp)
+  end
+
+  local book_string, err = make_blueprint_book(bps, "Mes plateformes")
+  if book_string then
+    give_blueprint_to_player(player, book_string)
+  else
+    player.print("Erreur : " .. err)
+  end
+
+end
+
 
 local function on_generate_command(cmd)
   local player = cmd.player_index and game.get_player(cmd.player_index) or nil
@@ -2232,14 +3142,20 @@ local function on_generate_command(cmd)
   end
   local f1 = CONFIG.output_prefix .. seed .. ".txt"
   local f2 = CONFIG.output_prefix .. seed .. "_report.txt"
+  
   helpers.write_file(f1, bp, false)
+  give_blueprint_to_player(player,bp)
   helpers.write_file(f2, report.text, false)
   say(string.format("[generate_platform] seed %d générée. Fichiers : script-output/%s et script-output/%s", seed, f1, f2))
+  return bp
 end
 
 if not (commands.commands and commands.commands[CONFIG.command_name]) then
   commands.add_command(CONFIG.command_name,
     "Génère une plateforme spatiale procédurale : /" .. CONFIG.command_name .. " <seed>", on_generate_command)
+
+  commands.add_command("generate_book",
+    "Génère une plateforme spatiale procédurale : /" .. "generate_book" .. " <seed>", on_generate_book)
 end
 
 if not remote.interfaces[CONFIG.remote_interface] then

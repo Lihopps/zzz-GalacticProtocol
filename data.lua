@@ -50,6 +50,7 @@ require("prototypes.entities.harvester")
 require("prototypes.entities.ascenseur")
 require("prototypes.entities.trees")
 require("prototypes.entities.plasma-thruster")
+--require("prototypes.entities.shield")
 
 
 

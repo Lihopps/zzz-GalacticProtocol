@@ -325,13 +325,13 @@ function surface.planet_size()
     -- add tile prop for planet size
     for name, tile in pairs(data.raw.tile) do
         if name == "out-of-map" then
-            tile.autoplace = { probability_expression = "if(distance < planet_size, -1000, 1000)" }
+            tile.autoplace = { probability_expression = "if(distance < planet_size, -1000, 10000)" }
         elseif name == "gp-empty-space" then
-            tile.autoplace = { probability_expression = "if(distance < planet_size+5, -1000, 1000)" }
+            tile.autoplace = { probability_expression = "if(distance < planet_size+5, -1000, 10000)" }
         else
             if tile.autoplace and tile.autoplace.probability_expression then
                 tile.autoplace.probability_expression = "if(distance < planet_size, " ..
-                    tile.autoplace.probability_expression .. ", -1000)"
+                    tile.autoplace.probability_expression .. ", -10000)"
             end
         end
     end

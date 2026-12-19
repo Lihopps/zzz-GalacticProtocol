@@ -1,3 +1,5 @@
+local ancient_site=require("script.ancient-site")
+
 local terminal = {}
 
 -- ─── Constantes ─────────────────────────────────────────────────────────────
@@ -23,7 +25,6 @@ local GRID_BUTTON  = 48
 local SLOT_BUTTON  = 64
 
 -- Onglet B : rosette
-local MOD_NAME        = "mon-mod"      -- <- nom réel de ton mod (dossier des sprites)
 local ROSETTE_COLUMNS = 10
 local ROSETTE_PREFILLED = 3            -- nombre de sélecteurs remplis par défaut (les premiers)
 local ROSETTE_CELL    = 48             -- taille des sprites / sélecteurs de la partie 1 (px)
@@ -190,7 +191,7 @@ local function evolution_of(name)
   local planet = safe(function() return game.planets[name] end)
   if not planet then return NONE end            -- pas une planète
   local surface = planet.surface
-  if not (surface and surface.valid) then return "Surface non générée" end
+  if not (surface and surface.valid) then return {"gp-error.no_surface"} end
   local enemy = game.forces["enemy"]
   if not enemy then return NONE end
   local evo = safe(function() return enemy.get_evolution_factor(surface) end)
@@ -221,15 +222,15 @@ local function build_stats(name, proto)
   local magnitude   = safe(function() return proto.magnitude end)
 
   return {
-    { "Gravité",                       num(gravity) },
-    { "Champ magnétique",              num(props["magnetic-field"]) },
-    { "Pression",                      num(pressure) },
-    { "Utilisation des robots",        num(robot, "%") },
-    { "Cycle jour/nuit",               cycle and num(cycle / 3600, " min") or NONE },
-    { "Énergie solaire dans l'espace", num(solar_space, "%") },
-    { "Énergie solaire (atmosphère)",  num(props["solar-power"], "%") },
-    { "Facteur d'évolution",           evolution_of(name) },
-    { "Magnitude",                     num(magnitude) },
+    { {"surface-property-name.gravity"},                        num(gravity) },
+    { {"surface-property-name.magnetic-field"},                 num(props["magnetic-field"]) },
+    { {"surface-property-name.pressure"},                       num(pressure) },
+    { {"surface-property-name.robot-energy-usage"},             num(robot, "%") },
+    { {"surface-property-name.day-night-cycle"},                cycle and num(cycle / 3600, " min") or NONE },
+    { {"surface-property-name.solar-power-in-space"},           num(solar_space, "%") },
+    { {"surface-property-name.solar-power"},                    num(props["solar-power"], "%") },
+    { {"gui-map-generator.evolution"},                          evolution_of(name) },
+    { {"surface-property-name.magnitude"},                      num(magnitude) },
   }
 end
 
@@ -249,12 +250,12 @@ local function refresh(state)
       local proto = get_proto(name)
       btn.sprite  = sprite_of(name)
       btn.tooltip = proto
-        and { "", proto.localised_name, "\n", "[color=gray]Cliquer pour retirer[/color]" }
-        or  "Cliquer pour retirer"
+        and { "", proto.localised_name, "\n", {"gui.click-to-retire"} }
+        or  {"gui.click-to-retire"}
     else
       first_empty = first_empty or i
       btn.sprite  = ""
-      btn.tooltip = "Slot vide"
+      btn.tooltip = {"gui.empty-slot"}
     end
   end
 
@@ -272,7 +273,7 @@ local function refresh(state)
   else
     els.preview_sprite.visible = false
     els.preview_name.caption   = ""
-    els.preview_desc.caption   = "Sélectionne une planète ou un lieu spatial dans la grille."
+    els.preview_desc.caption   = {"gui.select-planet"}
   end
 
   -- Statistiques (reconstruites à chaque rafraîchissement : l'évolution varie)
@@ -422,12 +423,15 @@ local function normalize_key(key)
 end
 
 --- Passe une ligne de code à l'état "validé" (verrouillée, valeur affichée).
-local function mark_validated(row, id, persist)
+local function mark_validated(force,row, id, persist)
   row.text.text    = row.key
   row.text.enabled = false
   row.button.enabled = false
   row.selector.elem_value = {type="space-location",name=row.signal.name}
   if persist then get_saved().codes[id] = true end
+  if persist and row.signal.type=="space-location" then
+    ancient_site.build_station(force,row.signal.name,id)
+  end
 end
 
 --- Contenu de l'onglet B.
@@ -447,7 +451,7 @@ local function build_tab_b(parent, state)
 
   local rosette = get_rosette()
   if not rosette then
-    part1.add { type = "label", caption = "Dictionnaire gp_rosette introuvable." }
+    part1.add { type = "label", caption = {"gp-error.gp_rosette"} }
   else
     local keys = sorted_rosette_keys()
 
@@ -496,7 +500,7 @@ local function build_tab_b(parent, state)
   local list = get_rosette_code()
   local list_r=get_rosette_r()
   if not (list and #list > 0) then
-    part2.add { type = "label", caption = "Liste gp_rosette_code introuvable ou vide." }
+    part2.add { type = "label", caption = {"gp-error.gp_rosette_code"} }
     return
   end
 
@@ -518,7 +522,7 @@ local function build_tab_b(parent, state)
     line.style.horizontal_spacing = 8
 
     -- Libellé
-    local label = line.add { type = "label", caption = "Librairy " .. id }
+    local label = line.add { type = "label", caption = {"gui.librairy",id} }
     label.style.minimal_width = 100
 
     -- Trois glyphes (un par chiffre de la clé)
@@ -541,7 +545,7 @@ local function build_tab_b(parent, state)
     -- Bouton check : toujours actif, sauf quand le code a été trouvé (validé)
     local button = line.add {
       type = "sprite-button", style = "tool_button", sprite = "utility/check_mark",
-      tooltip = "Valider le code",
+      tooltip = {"gui.code"},
       tags = { gp_action = "code_check", id = id },
     }
 
@@ -614,8 +618,8 @@ function terminal.open(player, entity)
 
   -- ── Onglets ──
   local tabs  = frame.add { type = "tabbed-pane" }
-  local tab_a = tabs.add { type = "tab", caption = "onglet_A" }
-  local tab_b = tabs.add { type = "tab", caption = "onglet_B" }
+  local tab_a = tabs.add { type = "tab", caption = {"gui.data-base"} }
+  local tab_b = tabs.add { type = "tab", caption = {"gui.rosetta"} }
 
   local content_a = tabs.add { type = "flow", direction = "vertical" }
   tabs.add_tab(tab_a, content_a)
@@ -644,7 +648,7 @@ function terminal.open(player, entity)
   filler.style.horizontally_stretchable = true
 
   els.validate = banner.add {
-    type = "button", style = "confirm_button", caption = "Valider",
+    type = "button", style = "confirm_button", caption = {"gui.confirm"},
     tags = { gp_action = "validate" },
   }
   els.validate.enabled = false
@@ -714,7 +718,7 @@ function terminal.open(player, entity)
   els.stats.style.vertical_spacing = 4
 
   els.select = right.add {
-    type = "button", style = "green_button", caption = "Sélectionner",
+    type = "button", style = "green_button", caption = {"gui.select-planet"},
     tags = { gp_action = "select" },
   }
   els.select.style.horizontally_stretchable = true
@@ -785,7 +789,7 @@ function actions.code_check(player, state, tags)
     player.print("Code incorrect.")
     return
   end
-  mark_validated(row, tags.id, true)   -- affiche la value + sauvegarde + désactive le bouton
+  mark_validated(player.force,row, tags.id, true)   -- affiche la value + sauvegarde + désactive le bouton
 end
 
 -- ─── Événements ─────────────────────────────────────────────────────────────
@@ -798,6 +802,10 @@ local function on_gui_opened(event)
   if not player then return end
   local player_surface = player.physical_surface
   if player_surface ~= entity.surface then return end
+  if player.controller_type == defines.controllers.remote then 
+    player.opened=nil
+    return 
+  end
   if player then terminal.open(player, entity) end
 end
 

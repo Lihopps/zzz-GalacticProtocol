@@ -102,7 +102,7 @@ function library.open(player, entity)
   else
     local label = scroll.add {
       type = "label",
-      caption = "Sprite introuvable : " .. sprite_name,
+      caption = {"gp-error.no_sprite",sprite_name},
     }
     label.style.margin = 12
   end
@@ -122,6 +122,10 @@ local function on_gui_opened(event)
   if not player then return end
   local player_surface = player.physical_surface
   if player_surface ~= entity.surface then return end
+  if player.controller_type == defines.controllers.remote then 
+    player.opened=nil
+    return 
+  end
   if player then library.open(player, entity) end
 end
 
@@ -157,7 +161,8 @@ library.on_configuration_changed = destroy_all_guis
 library.events = {
   [defines.events.on_gui_opened] = on_gui_opened,
   [defines.events.on_gui_closed] = on_gui_closed,
-  [defines.events.on_gui_click]  = on_gui_click,
+  [defines.events.on_gui_click]  = on_gui_click, 
+
 }
 
 return library

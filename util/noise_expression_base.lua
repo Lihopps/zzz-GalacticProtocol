@@ -171,6 +171,31 @@ data:extend{
     type = "noise-expression",
     name = "gp_crystal_tree_rich_2", -- not used
     expression = "gp_crystal_tree_prob_2*1000"
+  },
+  {
+    type = "noise-expression",
+    name = "gp_ancient_crash_site",
+
+    local_expressions =
+    {
+      --R     = "var('control:planet_size:size')",
+      R     = "(min(planet_size,1000)-100)",
+
+      -- 2 nombres aléatoires dans [0,1], constants pour une seed donnée
+      -- (on change x/y pour obtenir des tirages indépendants)
+      u     = "random_penalty{x = 1, y = 0, source = 1, amplitude = 1}",
+      v     = "random_penalty{x = 0, y = 1, source = 1, amplitude = 1}",
+
+      -- coordonnées polaires -> distance garantie < R
+      radius = "R * sqrt(u) * 0.98",
+      angle  = "v * 6.28318530718",
+
+      tx = "radius * cos(angle)",
+      ty = "radius * sin(angle)",
+    },
+
+    -- 1 seulement sur la tile qui contient le point cible
+    expression = "1000*(abs(x - tx) < 0.5) * (abs(y - ty) < 0.5)"
   }
 }
 

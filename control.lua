@@ -10,6 +10,7 @@ handler.add_libraries({
 	require("script.elevator"),
 	require("script.terminal"),
 	require("script.library"),
+	require("script.ancient-site"),
 })
 
 if lihop_debug then

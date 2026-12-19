@@ -5,15 +5,58 @@ local COLUMN = 10
 local NB_INDICE = gen:random(10, 15)
 local path = "__zzz-GalacticProtocol__/graphics/utility/"
 
+local picture = {
+  layers = {
+    { filename = "__zzz-GalacticProtocol__/graphics/entity/crash-site-spaceship/space-library.png",
+      width = 448, height = 448, scale = 0.5,
+      shift = {0, -1.05} },
+    { filename = "__zzz-GalacticProtocol__/graphics/entity/crash-site-spaceship/space-library-shadow.png",
+      width = 704, height = 704, scale = 0.5,
+      shift = {0, -1.05}, draw_as_shadow = true },
+  },
+}
+
 gp_puzzle.location = require("script.terminal").collect_locations(gen)
 
 local terminal = table.deepcopy(data.raw["constant-combinator"]["constant-combinator"])
 terminal.name = "gp-ancient-terminal"
 terminal.minable = nil
 terminal.hidden=true
+terminal.picture=picture
+terminal.collision_box = {{-1.2, -1.2}, {1.2, 1.2}}
+terminal.selection_box = {{-1.5, -1.5}, {1.5, 1.5}}
 terminal.localised_name={"entity-name.gp-ancient-library"}
-data:extend({ terminal })
-
+data:extend({ terminal,
+{
+    type = "simple-entity",
+    name = "gp-ancient-crash-site",
+    icon = "__base__/graphics/icons/big-rock.png",
+    icon_size = 64,
+    hidden=true,
+    flags = {"placeable-neutral", "not-on-map"},
+    collision_box = {{-1.4, -1.4}, {1.4, 1.4}},
+    selection_box = {{-1.5, -1.5}, {1.5, 1.5}},
+    pictures = {
+      { filename = "__zzz-GalacticProtocol__/graphics/entity/solar-factory/assembling.png",
+        size=140 }
+    },
+    autoplace = {
+      probability_expression = "gp_ancient_crash_site"
+    },
+    collision_mask = {layers={}},
+    created_effect = {
+        type = "direct",
+        probability = 1,
+        action_delivery = {
+          type = "instant",
+          target_effects = {
+            type = "script",
+            effect_id = "gp_ancient_crash_site"
+          }
+        }
+      }
+  }
+})
 
 --pick SOLUTION_SIZE symbols
 local cells = {}
@@ -33,8 +76,8 @@ gp_puzzle.solution = {
     index = sol,
     names = {}
 }
-for i, _ in ipairs(gp_puzzle.solution.index) do
-    table.insert(gp_puzzle.solution.names, gp_puzzle.location[i])
+for i, _ in pairs(gp_puzzle.solution.index) do
+    table.insert(gp_puzzle.solution.names, gp_puzzle.location[i].name)
 end
 
 
@@ -78,6 +121,10 @@ for i = 1, NB_INDICE do
     library.name = "gp-ancient-library-"..i
     library.minable = nil
     library.hidden=true
+    library.is_military_target=false
+    library.picture=picture
+    library.collision_box = {{-1.2, -1.2}, {1.2, 1.2}}
+    library.selection_box = {{-1.5, -1.5}, {1.5, 1.5}}
     library.localised_name={"entity-name.gp-ancient-library"}
     data:extend({library,{ type = "sprite", name = "gp-ancient-library-" .. i, layers = layers }})
 end
@@ -134,6 +181,7 @@ end
 
 --ici fonction pour le spanw sur les rosettes
 for _,dt in pairs(gp_puzzle.rosette_code) do
-    
-
+    if dt.value.type=="planet" then
+        data.raw.planet[dt.value.name].map_gen_settings.autoplace_settings.entity.settings["gp-ancient-crash-site"]={}
+    end
 end
