@@ -31,7 +31,7 @@ for type, _ in pairs(data.raw) do
         if proto.surface_conditions then
             for name, value in pairs(proto.surface_conditions) do
                 if ((value.min or 0) == (value.max or 0)) then
-                    local value_t = value.min
+                    local value_t = value.min and value.min or value.max
                     value.min = value_t * 0.9
                     value.max = value_t * 1.1
                 end

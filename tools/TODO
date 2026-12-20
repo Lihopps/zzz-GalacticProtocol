@@ -4,8 +4,9 @@ A faire avant release
     image pour les recettes (eviter le double item icon)
     les data de nauvis
 
-    locale  (relay+ gui)
-    graphics library
+    locale  (relay+ guis+selection tool+radar)
+    graphics cannon +tech
+    orbital-radar + tech
 
     toutes la progression (tech tree : refaire les liens avec prerequis)
     optimisation = boucle pour plus grand system

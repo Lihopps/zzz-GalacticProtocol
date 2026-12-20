@@ -101,7 +101,7 @@ local function build_ancient_blueprint(surface, position, id, on_orbit)
 
             local entity = surface.create_entity(params)
             if entity and entity.valid then
-                entity.operable = false
+                entity.operable = is_library and true or false
                 entity.destructible = false
                 created[#created + 1] = entity
             else

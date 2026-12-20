@@ -473,7 +473,7 @@ data:extend({
         action_delivery =
         {
           type = "projectile",
-          projectile = "gp-hyrogen-bomb-rocket",
+          projectile = "gp-hydrogen-bomb-rocket",
           starting_speed = 0.05,
           inherit_speed = true,
           source_effects =
@@ -497,7 +497,7 @@ data:extend({
   -----------------------------------------------------------------------
   {
     type = "projectile",
-    name = "gp-hyrogen-bomb-rocket",
+    name = "gp-hydrogen-bomb-rocket",
     flags = {"not-on-map"},
     hidden = true,
     acceleration = 0.005,

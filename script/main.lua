@@ -2,6 +2,8 @@ local util = require("util")
 local star_factory=require("script.star-factory")
 local hazard=require("script.hazard")
 local terminal=require("script.terminal")
+local orbital=require("script.orbital-canon")
+local radar=require("script.orbital-radar")
 
 
 local main={}
@@ -23,10 +25,11 @@ function main.on_init()
     if not storage.mod_data then storage.mod_data =util.table.deepcopy(prototypes.mod_data["gp_data"].data) end
     if not storage.cargo_pod then storage.cargo_pod={} end
     if not storage.hazard then storage.hazard={} end
-    if not storage.orbit_hop then storage.orbit_hop = {} end
     star_factory.init()
     hazard.init()
     terminal.init()
+    orbital.init()
+    radar.init()
 
 
 end
@@ -37,7 +40,6 @@ end
 
 function main.on_configuration_changed(e)
     --migrations.on_configuration_changed(e)
-    storage.orbit_hop = storage.orbit_hop or {}
     hazard.configuration_changed()
     terminal.configuration_changed()
     

@@ -1,0 +1,154 @@
+local C = require("util.orbital_constant")
+local orbital_graphics=require("graphics.entity.orbital-canon.orbital_cannon_graphics")
+
+-- Icônes empruntées à la vanilla (PLACEHOLDER)
+local TOOL_ICON =  "__base__/graphics/icons/artillery-targeting-remote.png"
+local SHELL_ICON =  "__base__/graphics/icons/artillery-shell.png"
+
+---------------------------------------------------------------------------
+-- Recette de tir : 1 obus -> 1 produit factice, durée = animation
+---------------------------------------------------------------------------
+data:extend({
+  { type = "recipe-category", name = C.CATEGORY },
+  { type= "sound", name=C.CANNON,filename="__space-age__/sound/entity/railgun-turret/railgun-turret-gunshot-5.ogg"}
+})
+
+for item,projectile in pairs(C.SHELL_PROJECTILES) do
+data:extend({
+  -- Produit factice : jamais visible, le script vide la sortie à chaque tir
+ {
+    type = "recipe",
+    name = C.RECIPE..item,
+    categories = {C.CATEGORY},
+    enabled = lihop_debug,
+    raise_on_crafted=true,
+    energy_required = C.FIRE_TIME,
+    ingredients = { { type = "item", name = item, amount = 1 } },
+    --results = { { type = "item", name = C.DUMMY, amount = 1 } },
+    main_product = "",
+    icon=SHELL_ICON,
+    hide_from_player_crafting = true,
+    allow_productivity = false,
+    auto_recycle = false,
+    overload_multiplier=1
+  },
+})
+end
+
+---------------------------------------------------------------------------
+-- Le canon : un furnace 
+---------------------------------------------------------------------------
+local base = data.raw["furnace"]["electric-furnace"]
+
+local cannon = table.deepcopy(base)
+cannon.name = C.CANNON
+cannon.minable = { mining_time = 0.5, result = C.CANNON }
+cannon.fast_replaceable_group = nil
+cannon.next_upgrade = nil
+cannon.crafting_categories = { C.CATEGORY }
+cannon.crafting_speed = 1
+cannon.source_inventory_size = 1   -- maximum pour un furnace
+cannon.result_inventory_size = 1
+cannon.energy_usage = "200MW"
+cannon.collision_box = {{-2.2, -2.2}, {2.2, 2.2}}
+cannon.selection_box = {{-2.5, -2.5}, {2.5, 2.5}}   
+cannon.module_slots = 0
+cannon.allowed_effects = {} -- pas de productivité
+cannon.surface_conditions = { { property = "gravity", min=0,max = 0 } } -- orbite uniquement
+if cannon.energy_source then cannon.energy_source.emissions_per_minute = {} end
+cannon.graphics_set = {
+    states={
+      {
+        duration=1,
+        name="idle",
+        next_active="active",
+        next_inactive="idle"
+      },
+      {
+        duration=225,
+        name="active",
+        next_active="active",
+        next_inactive="idle"
+      }
+    },
+    working_visualisations={
+      {
+        name="active",
+        animation=orbital_graphics.animation,
+        draw_in_states = { "active" }
+      },
+      {
+        name="idle",
+        animation=orbital_graphics.idle_animation,
+        draw_in_states = { "idle" }
+      }
+    },
+    --animation = orbital_graphics.animation,
+    --idle_animation = orbital_graphics.idle_animation,
+  }
+cannon.match_animation_speed_to_activity = true 
+
+
+
+local cannon_item = table.deepcopy(data.raw["item"]["electric-furnace"])
+cannon_item.name = C.CANNON
+cannon_item.place_result = C.CANNON
+cannon_item.order = "b[turret]-e[orbital-artillery-cannon]"
+
+local cannon_recipe = {
+  type = "recipe",
+  name = C.CANNON,
+  enabled = lihop_debug, -- TODO : lier à une technologie
+  ingredients = { -- PLACEHOLDER
+    { type = "item", name = "electric-furnace", amount = 1 },
+    { type = "item", name = "artillery-turret", amount = 1 },
+  },
+  results = { { type = "item", name = C.CANNON, amount = 1 } },
+}
+
+data:extend({ cannon, cannon_item, cannon_recipe })
+
+---------------------------------------------------------------------------
+-- Outil de ciblage manuel (clic = ennemis, Shift+clic = zone)
+---------------------------------------------------------------------------
+data:extend({
+  {
+    type = "selection-tool",
+    name = C.TOOL,
+    icon = TOOL_ICON,
+    icon_size = 64,
+    flags = { "only-in-cursor", "spawnable", "not-stackable" },
+    subgroup = "other",
+    order = "z[orbital-targeting-tool]",
+    stack_size = 1,
+    hidden = true,
+    select = {
+      border_color = { r = 1, g = 0.2, b = 0.2 },
+      cursor_box_type = "entity",
+      mode = { "enemy","any-entity" },
+    },
+    alt_select = {
+      border_color = { r = 1, g = 0.7, b = 0.1 },
+      cursor_box_type = "entity",
+      mode = { "any-entity" },
+    },
+  },
+  {
+    type = "custom-input",
+    name = C.INPUT,
+    key_sequence = "ALT + T",
+    action = "spawn-item",
+    item_to_spawn = C.TOOL,
+  },
+  {
+    type = "shortcut",
+    name = C.TOOL,
+    action = "spawn-item",
+    item_to_spawn = C.TOOL,
+    associated_control_input = C.INPUT,
+    icon = TOOL_ICON,
+    icon_size = 64,
+    small_icon = TOOL_ICON,
+    small_icon_size = 64,
+  },
+})
