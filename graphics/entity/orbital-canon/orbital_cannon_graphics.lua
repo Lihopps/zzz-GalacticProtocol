@@ -1,77 +1,193 @@
 -- orbital_cannon_graphics.lua  (généré par make_spritesheet.py -- ne pas éditer à la main)
 --
--- Animation de tir : 225 pas x 8 ticks = 1800 ticks = 30 s
--- => la recette doit durer 30 s (energy_required = 30) avec crafting_speed = 1.
--- Le tir (flash + recul) est au pas 221; le dernier pas ramène le canon au repos.
+-- Animation de 15 pas x 8 ticks = 120 ticks = 2 s, découpée en COUCHES :
+--   * le socle (base + ombre) = UNE image haute définition (animation / idle_animation)
+--   * chaque pièce mobile = un working_visualisation avec SA frame_sequence
+--     (constant_speed = true : vitesse fixe, indépendante de la vitesse de la machine)
+-- => la recette doit durer 2 s (energy_required = 2).
 --
 -- Utilisation dans le prototype du canon :
---   local G = require("orbital_cannon_graphics")   -- adapter le chemin
+--   local G = require("orbital_cannon_graphics")
 --   cannon.graphics_set = {
 --     animation = G.animation,
 --     idle_animation = G.idle_animation,
---     reset_animation_when_frozen = true,   -- à tester : repart du pas 1 à chaque tir
+--     working_visualisations = G.working_visualisations,
 --   }
---   cannon.match_animation_speed_to_activity = true  -- l'animation suit la vitesse de craft
 --
--- Chiffres issus de l'API : animation_speed est divisé par 2 par le jeu pour une
--- crafting machine (8 ticks/pas  =>  animation_speed = 2/8 = 0.25).
+-- CALIBRATION (à faire une fois en jeu) : lance un tir avec un chronomètre.
+-- Si le cycle dure T secondes au lieu de 2, mets  CALIBRATION = T / 2  (>1 = plus rapide).
+-- SPEED_DIVISOR = 1 : animation_speed = 1 <=> 1 image par tick (60 images/s). Mets 2 si le jeu
+-- divise la vitesse par 2 pour les crafting machines (cycle deux fois trop long).
 
 local ROOT = "__zzz-GalacticProtocol__/graphics/entity/orbital-canon/"
 
-local frame_sequence = {
-    1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15,
-    16, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22, 22, 23, 23, 24, 24, 25, 25, 26, 26, 27, 27, 28, 28, 29, 29, 30, 30,
-    31, 31, 32, 32, 33, 33, 34, 34, 35, 35, 36, 36, 37, 37, 38, 38, 39, 39, 40, 40, 41, 41, 42, 42, 43, 43, 44, 44, 45, 45,
-    46, 46, 47, 47, 48, 48, 49, 49, 50, 50, 51, 51, 52, 52, 53, 53, 54, 54, 55, 55, 56, 56, 57, 57, 58, 58, 59, 59, 60, 60,
-    61, 61, 62, 62, 63, 63, 64, 64, 65, 65, 66, 66, 67, 67, 68, 68, 69, 69, 70, 70, 71, 71, 72, 72, 73, 73, 74, 74, 75, 75,
-    76, 76, 77, 77, 78, 78, 79, 79, 80, 80, 81, 81, 82, 82, 83, 83, 84, 84, 85, 85, 86, 86, 87, 87, 88, 88, 89, 89, 90, 90,
-    91, 91, 92, 92, 93, 93, 94, 94, 95, 95, 96, 96, 97, 97, 98, 98, 99, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111,
-    112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126
+-- REDIMENSIONNER LE CANON : change UNIQUEMENT SCALE. Les "shift" sont en tiles (ils ne suivent pas
+-- scale) et chaque couche se redimensionne autour de son propre centre : il faut donc multiplier
+-- tous les shift par le même facteur K pour que les couches restent alignées (c'est fait ci-dessous).
+local BASE_SCALE = 0.25      -- échelle du rendu : 32 / pixels par tile (128 px/tile)
+local SCALE = 0.45
+local K = SCALE / BASE_SCALE
+local y=0.7
+
+local STEP_TICKS = 8
+local SPEED_DIVISOR = 1
+local CALIBRATION = 1.0
+local ANIMATION_SPEED = (SPEED_DIVISOR / STEP_TICKS) * CALIBRATION
+
+local seq_barrel = {
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 4, 5, 6, 11, 8
 }
 
--- Pose de repos répétée : l'idle_animation doit avoir la même longueur que l'animation
-local idle_frame_sequence = {
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+local seq_caps = {
+  1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4
 }
 
-local function make(sequence)
-  return {
-    layers = {
-      {
-        filename = ROOT .. "cannon.png",
-        width = 320, height = 320,
-        frame_count = 126,
-        line_length = 12,
-        frame_sequence = sequence,
-        animation_speed = 0.25,
-        scale = 0.9,
-        shift = { 0.0, -1.096 },
-        priority = "high",
-      },
-      {
-        filename = ROOT .. "cannon-shadow.png",
-        width = 320, height = 320,
-        frame_count = 126,
-        line_length = 12,
-        frame_sequence = sequence,
-        animation_speed = 0.25,
-        scale = 0.9,
-        shift = { 0.0, -1.096 },
-        draw_as_shadow = true,
-        priority = "high",
-      },
+local seq_beacon = {
+  1, 1, 1, 2, 2, 2, 1, 1, 1, 2, 2, 2, 1, 1, 1
+}
+
+-- Socle statique : 1 seule image (la même à l'arrêt et en marche)
+local static_animation = {
+  layers = {
+    {
+      filename = ROOT .. "base.png",
+      width = 369, height = 440,
+      frame_count = 1,
+      line_length = 1,
+      animation_speed = ANIMATION_SPEED,
+      scale = SCALE,
+      shift = { 0.01953 * K, -0.72102 * K+y },
+      priority = "high",
     },
-  }
-end
+	{
+      filename = ROOT .. "barrel.png",
+      width = 316, height = 381,
+      frame_count = 1,
+      line_length = 1,
+      animation_speed = ANIMATION_SPEED,
+      scale = SCALE,
+      shift = { -0.38281 * K, -1.71711 * K+y },
+      priority = "high",
+    },
+	{
+      filename = ROOT .. "loader.png",
+      width = 22, height = 18,
+      frame_count = 1,
+      line_length = 1,
+      animation_speed = ANIMATION_SPEED,
+      scale = SCALE,
+      shift = { 0.78125 * K, -0.12727 * K+y },
+      priority = "high",
+    },
+    {
+      filename = ROOT .. "shadow.png",
+      width = 426, height = 303,
+      frame_count = 1,
+      line_length = 1,
+      animation_speed = ANIMATION_SPEED,
+      scale = SCALE,
+      shift = { 0.25000 * K, 0.17351 * K+y },
+      draw_as_shadow = true,
+      priority = "high",
+    },
+  },
+}
+
+-- Pièces mobiles : dessinées même à l'arrêt (always_draw)
+local working_visualisations = {
+  { -- barrel
+    always_draw = false,
+    constant_speed = true,
+    secondary_draw_order = 1,
+    animation =
+    {
+      filename = ROOT .. "barrel.png",
+      width = 316, height = 381,
+      frame_count = 11,
+      line_length = 11,
+      frame_sequence = seq_barrel,
+      animation_speed = ANIMATION_SPEED,
+      scale = SCALE,
+      shift = { -0.38281 * K, -1.71711 * K+y },
+      priority = "high",
+    },
+  },
+  { -- loader
+    always_draw = false,
+    constant_speed = true,
+    secondary_draw_order = 2,
+    animation =
+    {
+      filename = ROOT .. "loader.png",
+      width = 22, height = 18,
+      frame_count = 1,
+      line_length = 1,
+      animation_speed = ANIMATION_SPEED,
+      scale = SCALE,
+      shift = { 0.78125 * K, -0.12727 * K+y },
+      priority = "high",
+    },
+  },
+  { -- caps
+    always_draw = false,
+    constant_speed = true,
+    secondary_draw_order = 3,
+    animation =
+    {
+      filename = ROOT .. "caps.png",
+      width = 306, height = 255,
+      frame_count = 4,
+      line_length = 4,
+      frame_sequence = seq_caps,
+      animation_speed = ANIMATION_SPEED,
+      scale = SCALE,
+      shift = { 0.00000 * K, -0.49055 * K +y},
+      draw_as_glow = true,
+      blend_mode = "additive",
+      priority = "high",
+    },
+  },
+  { -- leds
+    always_draw = false,
+    constant_speed = true,
+    secondary_draw_order = 4,
+    animation =
+    {
+      filename = ROOT .. "leds.png",
+      width = 45, height = 14,
+      frame_count = 1,
+      line_length = 1,
+      animation_speed = ANIMATION_SPEED,
+      scale = SCALE,
+      shift = { -0.02734 * K, 0.67742 * K +y},
+      draw_as_glow = true,
+      blend_mode = "additive",
+      priority = "high",
+    },
+  },
+  { -- beacon
+    always_draw = false,
+    constant_speed = true,
+    secondary_draw_order = 5,
+    animation =
+    {
+      filename = ROOT .. "beacon.png",
+      width = 31, height = 24,
+      frame_count = 2,
+      line_length = 2,
+      frame_sequence = seq_beacon,
+      animation_speed = ANIMATION_SPEED,
+      scale = SCALE,
+      shift = { -1.16797 * K, -0.93196 * K+y },
+      draw_as_glow = true,
+      blend_mode = "additive",
+      priority = "high",
+    },
+  },
+}
 
 return {
-  animation = make(frame_sequence),
-  idle_animation = make(idle_frame_sequence),
+  animation = static_animation,
+  idle_animation = static_animation,
+  working_visualisations = working_visualisations,
 }

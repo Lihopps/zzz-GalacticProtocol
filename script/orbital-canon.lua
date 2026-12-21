@@ -93,7 +93,9 @@ local function register_cannon(entity)
   if not s.cannons[unit] then
     s.cannons[unit] = { entity = entity, mode = "manual" }
   end
-  if not s.firing[unit] then entity.disabled_by_script = true end
+  if not s.firing[unit] then 
+    entity.disabled_by_script = true 
+  end
 end
 
 ---------------------------------------------------------------------------
@@ -182,7 +184,7 @@ local function retarget(cannon, new_target)
     s.reserved[new_target.uid] = game.tick + C.FIRE_TIMEOUT + FLIGHT_TICKS
   end
 
-  cannon.entity.crafting_progress = 0
+  cannon.entity.crafting_progress = 0.001
 end
 
 -- fired = true : le craft est fini -> on crée le projectile.
@@ -209,6 +211,14 @@ local function finish(cannon, fired, recipe_name)
         position=entity.position,
         volume_modifier=1
       })
+      rendering.draw_animation({
+        animation="gp-orbital-fire",
+        target=entity,
+        surface=entity.surface,
+        time_to_live=4,
+        render_layer="wires-above"
+      })
+      --game.tick_paused=true
       local projectile = C.SHELL_PROJECTILES[prototypes.recipe[recipe_name].ingredients[1].name]
       surface.create_entity{
         name = projectile,
