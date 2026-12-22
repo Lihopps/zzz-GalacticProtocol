@@ -4,7 +4,6 @@ local orbital_graphics_fire = require("graphics.entity.orbital-canon.fire.orbita
 
 -- Icônes empruntées à la vanilla (PLACEHOLDER)
 local TOOL_ICON = "__base__/graphics/icons/artillery-targeting-remote.png"
-local SHELL_ICON = "__base__/graphics/icons/artillery-shell.png"
 
 ---------------------------------------------------------------------------
 -- Recette de tir : 1 obus -> 1 produit factice, durée = animation
@@ -15,6 +14,29 @@ data:extend({
 })
 
 for item, projectile in pairs(C.SHELL_PROJECTILES) do
+  local icons={}
+  table.insert(icons,{
+    icon = "__zzz-GalacticProtocol__/graphics/icons/orbital-scanning.png",
+  })
+
+  if data.raw.ammo[item].pictures then 
+    for _,layer in pairs(data.raw.ammo[item].pictures.layers or data.raw.ammo[item].pictures) do
+      if not layer.draw_as_light then
+        table.insert(icons,{
+          icon=layer.filename,
+          size=layer.size or 64,
+          scale=layer.scale/2 or 1/2,
+          shift={5,5}
+        })
+      end
+    end
+  elseif data.raw.item[item].icon then
+    table.insert(icons,{
+        icon= data.raw.item[item].icon,
+        scale=data.raw.item[item].scale or 0.5,
+        shift={5,5}
+    })
+  end
   data:extend({
     -- Produit factice : jamais visible, le script vide la sortie à chaque tir
     {
@@ -27,7 +49,7 @@ for item, projectile in pairs(C.SHELL_PROJECTILES) do
       ingredients = { { type = "item", name = item, amount = 1 } },
       --results = { { type = "item", name = C.DUMMY, amount = 1 } },
       main_product = "",
-      icon = SHELL_ICON,
+      icons = icons,
       hide_from_player_crafting = true,
       allow_productivity = false,
       auto_recycle = false,

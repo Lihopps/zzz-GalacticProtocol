@@ -250,11 +250,12 @@ local function map_gen_settings(planet_gen, planet, distance)
 end
 
 local function magnitude_to_size(magnitude)
-    -- planet 1=6000 tile  [0.7,1.3]  = [3000,9000]    0.1=1000
+    -- planet 1=3000 tile  [0.7,1.3]  = [3000,9000]    0.1=1000
 
     local size = 6000 - (1 - magnitude) * 10 * 1000
     --clamp(400,12000)
-    return math.floor(math.max(math.min(size, 12000), 400))
+    --return math.floor(math.max(math.min(size, 12000), 400))
+    return math_util.map(magnitude,0.7,1.3,400,5600)
 end
 
 local function surface_hazards(planet_gen, planet)

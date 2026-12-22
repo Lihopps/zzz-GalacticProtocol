@@ -38,7 +38,7 @@ return {
 
   RADAR="orbital-radar",
   RADAR_CATEGORY="orbital-scanning",
-  RADAR_TIME=1,--5,
+  RADAR_TIME=5,
   RECIPE_RADAR="orbital-scanning"
 
 
