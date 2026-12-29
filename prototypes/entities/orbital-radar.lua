@@ -16,6 +16,9 @@ radar.collision_box = { { -3.2, -3.2 }, { 3.2, 3.2 } }
 radar.selection_box = { { -3.5, -3.5 }, { 3.5, 3.5 } }
 radar.module_slots = 0
 radar.show_recipe_icon=false
+radar.subgroup="space-platform"
+radar.order= "g[orbital-radar]"  
+radar.icon="__zzz-GalacticProtocol__/graphics/icons/radar-orbit.png"
 radar.allowed_effects = {}                                                -- pas de productivité
 radar.surface_conditions = { { property = "gravity", min = 0, max = 0 } } -- orbite uniquement
 if radar.energy_source then radar.energy_source.emissions_per_minute = {} end
@@ -27,9 +30,9 @@ radar.graphics_set = {
         priority = "high",
         width = 640,
         height = 640,
-        frame_count = 30,
+        frame_count = 32,
         line_length = 6,
-        animation_speed = 0.25,
+        animation_speed = 0.33,
         scale = 0.5,
         shift = { 0.000, -1.057 },
       },
@@ -38,9 +41,9 @@ radar.graphics_set = {
         priority = "high",
         width = 640,
         height = 640,
-        frame_count = 30,
+        frame_count = 32,
         line_length = 6,
-        animation_speed = 0.25,
+        animation_speed = 0.33,
         scale = 0.5,
         draw_as_shadow = true, -- calque d'ombre
         shift = { 1.184, 0.390 },
@@ -51,12 +54,17 @@ radar.graphics_set = {
 
 local radar_item = table.deepcopy(data.raw["item"]["radar"])
 radar_item.name = C.RADAR
+radar_item.icon="__zzz-GalacticProtocol__/graphics/icons/radar-orbit.png"
 radar_item.place_result = C.RADAR
 radar_item.order = "b[turret]-e[orbital-artillery-radar]"
+radar_item.subgroup="space-platform"
+radar_item.order= "g[orbital-radar]"  
 
 local radar_recipe = {
   type = "recipe",
   name = C.RADAR,
+  subgroup="space-platform",
+  order= "g[orbital-radar]",
   enabled = lihop_debug, -- TODO : lier à une technologie
   ingredients = {        -- PLACEHOLDER
     { type = "item", name = "electric-furnace", amount = 1 },

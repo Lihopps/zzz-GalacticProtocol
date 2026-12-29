@@ -127,8 +127,9 @@ end
 
 
 local function build_crash_site(proxy, librairy_index)
-    build_ancient_blueprint(proxy.surface, proxy.position, librairy_index, false)
-    proxy.destroy()
+    proxy.insert({name="gp-ancient-library-" .. librairy_index})
+    --build_ancient_blueprint(proxy.surface, proxy.position, librairy_index, false)
+    --proxy.destroy()
 end
 
 local function build_trigger_site(e)
@@ -146,22 +147,75 @@ local function build_trigger_site(e)
     end
 end
 
+local function set_map_gen(surface,num)
+	local map_gen={
+        seed=math.random(1,1000000),
+		default_enable_all_autoplace_controls=false,
+		property_expression_names={
+			["tile:gp-station-empty-space:probability"] = "1",
+			["tile:gp-station-space-platform-foundation:probability"] = "gp-orbital-station-mask",
+            ["entity:gp-station-stone-wall:probability"]   = "octo_wall",
+            ["entity:gp-station-gate:probability"]   = "octo_gate_v",
+            ["entity:gp-station-gate-horizontal:probability"]   = "octo_gate_h",
+            ["entity:biter-spawner:probability"]   = "gp_octo_spawner_biter",
+            ["entity:spitter-spawner:probability"] = "gp_octo_spawner_spitter",
+            ["entity:gp-ancient-library-" ..num..":probability"] = "octo_unique",
+		},
+		autoplace_settings ={
+			tile={
+				treat_missing_as_default=false,
+				settings={
+					["gp-station-empty-space"]={},
+					["gp-station-space-platform-foundation"]={},
+                    
+				}
+			},
+            entity={
+				treat_missing_as_default=false,
+				settings={
+					["gp-station-stone-wall"]={},
+					["gp-station-gate"]={},
+                    ["gp-station-gate-horizontal"]={},
+                    ["biter-spawner"] = {},
+                    ["spitter-spawner"] = {},
+                    ["gp-ancient-library-" ..num]={}
+				}
+			}
+		}
+	}
+	surface.map_gen_settings=map_gen
+    game.forces["enemy"].set_evolution_factor(math.random(1,100)/100,surface)
+end
+
+local function on_surface_created(event)
+	--game.print("created")
+	local surface=game.surfaces[event.surface_index]
+	if surface.platform then
+		if surface.platform.starter_pack.name.name=="gp-orbital-station" then
+            set_map_gen(surface,tonumber(surface.platform.name:match("%d+")))
+			return
+		end
+	end
+end
+
 local ancient_site = {}
 
 function ancient_site.build_station(force, space_location, librairy_index)
-    local platform = force.create_space_platform { name = "Ancient Ship " .. librairy_index, planet = "nauvis", starter_pack = "space-platform-starter-pack" }
+    local platform = force.create_space_platform { name = "Ancient Ship " .. librairy_index, planet = "nauvis", starter_pack = "gp-orbital-station" }
     if not platform then return end
     local hub = platform.apply_starter_pack(true)
     if not hub then return end
     hub.operable = false
     hub.destructible=false
-    build_ancient_blueprint(hub.surface, {x=hub.position.x,y=hub.position.y-2}, librairy_index, true)
-    platform.hidden=true
+    platform.space_location=space_location
+    --build_ancient_blueprint(hub.surface, {x=hub.position.x,y=hub.position.y-2}, librairy_index, true)
+    --platform.hidden=true
 
 end
 
 ancient_site.events = {
     [defines.events.on_script_trigger_effect] = build_trigger_site,
+    [defines.events.on_surface_created]=on_surface_created
 }
 
 return ancient_site

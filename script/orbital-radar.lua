@@ -27,7 +27,9 @@ end
 local function scan_surface(surface,radar)
     if not surface then return end
     storage.radar[surface.index]=storage.radar[surface.index] or 0
-    if storage.radar[surface.index]=="max" then return end
+    if storage.radar[surface.index]=="max" then 
+        return 
+    end
     local x,y = spiral_coordinates(storage.radar[surface.index])
     local do_something=false
     if not surface.is_chunk_generated({x,y}) then
@@ -47,7 +49,7 @@ local function scan_surface(surface,radar)
         if surface.map_gen_settings.autoplace_controls then
             if surface.map_gen_settings.autoplace_controls["planet_size"] then
                 local planet_size=surface.map_gen_settings.autoplace_controls["planet_size"].size
-                if 32+x*32>planet_size+60 or 32+x*32>15000 then
+                if 32+math.abs(x)*32>planet_size+60 or 32+math.abs(y)*32>planet_size+60 or 32+x*32>15000 then
                     storage.radar[surface.index]="max"
                 end
             end

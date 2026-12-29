@@ -41,6 +41,7 @@ techno.rework()
 
 
 --generate galaxy from seed
+gp_planet_added["nauvis"]=table.deepcopy(data.raw.planet["nauvis"]) -- ajout a la main car le wrapper est forcement chargé aprés base
 util_galaxy.generate_galaxy(seed)
 edge_creator.finalize_edge()
 surface.planet_size()

@@ -42,10 +42,10 @@ local function crafted(event)
 		dyson.temperature = 0
 
 		local signal_green = dyson.get_circuit_network(defines.wire_connector_id.circuit_green)
-		if signal_green then signal_green = signal_green.signals or {} end
+		if signal_green then signal_green = signal_green.signals or {} else signal_green ={} end
 
 		local signal_red = dyson.get_circuit_network(defines.wire_connector_id.circuit_red)
-		if signal_red then signal_red = signal_red.signals or {} end
+		if signal_red then signal_red = signal_red.signals or {} else signal_red ={} end
 
 		local signals = {}
 		for _, signal in pairs(signal_red) do
@@ -59,32 +59,49 @@ local function crafted(event)
 		--force.print("coordonnée send")
 
 
-
+		local coded=helpers.encode_string(helpers.table_to_json(signals))
 		
-		if prototypes.mod_data.gp_coord.data["standard"] == helpers.encode_string(helpers.table_to_json(signals)) then
+		if prototypes.mod_data.gp_coord.data["standard"] == coded then
 			dyson.set_tooltip_field({
 				id = 1,
 				name = { "star.relay-position" },
 				value = "home"
 			})
+			--force.lock_space_location("gp-final-destination-secret")
 			if not force.is_space_location_unlocked("gp-final-destination") then
 				force.unlock_space_location("gp-final-destination")
 			end
-		elseif prototypes.mod_data.gp_coord.data["secret"] == helpers.encode_string(helpers.table_to_json(signals)) then
+			dyson.custom_status={
+				diode=defines.entity_status_diode.green,
+				label={"star.target_confirmed"}
+			}
+		elseif prototypes.mod_data.gp_coord.data["secret"] == coded then
 			game.print("secret")
+			force.lock_space_location("gp-final-destination")
 			dyson.set_tooltip_field({
 				id = 1,
 				name = { "star.relay-position" },
 				value = "la position secret"
 			})
+			if not force.is_space_location_unlocked("gp-final-destination-secret") then
+				force.unlock_space_location("gp-final-destination-secret")
+			end
+			dyson.custom_status={
+				diode=defines.entity_status_diode.green,
+				label={"star.target_confirmed"}
+			}
 		else
 			dyson.set_tooltip_field({
 				id = 1,
 				name = { "star.relay-position" },
 				value = "[virtual-signal=signal-no-entry]"
 			})
-			
+			dyson.custom_status={
+				diode=defines.entity_status_diode.yellow,
+				label={"star.incorrect_code"}
+			}
 			force.lock_space_location("gp-final-destination")
+			--force.lock_space_location("gp-final-destination-secret")
 		end
 	end
 end

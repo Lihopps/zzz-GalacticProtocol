@@ -34,6 +34,22 @@ data:extend({
     subgroup = "virtual-signal",
     order = "z[orbit-hop]",
   },
+  {
+    type = "virtual-signal",
+    name = "signal-gp-on-land",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/on-land.png",
+    icon_size = 64,
+    subgroup = "virtual-signal",
+    order = "z[orbit-hop]-a[on-land]",
+  },
+  {
+    type = "virtual-signal",
+    name = "signal-gp-on-space",
+    icon = "__zzz-GalacticProtocol__/graphics/icons/on-space.png",
+    icon_size = 64,
+    subgroup = "virtual-signal",
+    order = "z[orbit-hop]-a[on-space]",
+  },
 })
 
 data:extend({

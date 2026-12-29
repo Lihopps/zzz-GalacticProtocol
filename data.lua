@@ -43,6 +43,7 @@ require("prototypes.equipment")
 require("prototypes.resource")
 require("prototypes.entities.star-factory")
 require("universe.dyson_sphere")
+require("universe.space-station")
 require("prototypes.entities.platform-silo")
 require("prototypes.entities.plasma-tank")
 require("prototypes.entities.plasma-pipe")
@@ -52,6 +53,7 @@ require("prototypes.entities.trees")
 require("prototypes.entities.plasma-thruster")
 require("prototypes.entities.orbital-canon")
 require("prototypes.entities.orbital-radar")
+
 --require("prototypes.entities.shield")
 
 

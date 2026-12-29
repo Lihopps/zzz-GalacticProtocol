@@ -121,9 +121,14 @@ local function on_gui_opened(event)
   local player = game.get_player(event.player_index)
   if not player then return end
   local player_surface = player.physical_surface
-  if player_surface ~= entity.surface then return end
+   if player_surface ~= entity.surface then
+    player.opened=nil 
+    player.print({"gp-error.same_surface"})
+    return 
+  end
   if player.controller_type == defines.controllers.remote then 
     player.opened=nil
+    player.print({"gp-error.not_remote"})
     return 
   end
   if player then library.open(player, entity) end

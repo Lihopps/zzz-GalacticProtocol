@@ -30,7 +30,11 @@ local ROSETTE_PREFILLED = 3            -- nombre de sélecteurs remplis par déf
 local ROSETTE_CELL    = 48             -- taille des sprites / sélecteurs de la partie 1 (px)
 local GLYPH_SIZE      = 32             -- taille des glyphes de la partie 2 (px)
 local CODE_LENGTH     = 3              -- un code = 3 chiffres (000 à 999)
-local TAB_B_DIRECTION = "vertical"   -- "horizontal" : 2 parties côte à côte, "vertical" : l'une sous l'autre
+local TAB_B_DIRECTION = "vertical"   
+local POSITION_SIGNALS = {
+  on_land  = { type = "virtual", name = "signal-gp-on-land" },
+  on_space = { type = "virtual", name = "signal-gp-on-space" },
+}
 
 -- ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -138,7 +142,7 @@ local function write_output(state)
   for name, idx in pairs(first_index) do
     section.set_slot(idx, {
       value = { type = "space-location", name = name, quality = "normal" },
-      min = counts[name],
+      min = idx--counts[name],
     })
   end
 end
@@ -313,7 +317,7 @@ local function get_rosette_r()
 end
 
 local function get_rosette_code()
-  return storage.puzzle and storage.puzzle.rosette_code     -- { {index=, key=, value=}, ... }
+  return storage.puzzle and storage.puzzle.rosette_code     -- { {index=, key=, value=, position_type=}, ... }
 end
 
 --- Section de sauvegarde (séparée des données du puzzle) :
@@ -422,14 +426,23 @@ local function normalize_key(key)
   return tostring(key)
 end
 
---- Passe une ligne de code à l'état "validé" (verrouillée, valeur affichée).
+--- Passe une ligne de code à l'état "validé" (verrouillée, valeur affichée,
+--- sélecteur de position rempli selon position_type).
+--- `force` n'est utilisé que si persist == true (nouvelle validation par le joueur).
 local function mark_validated(force,row, id, persist)
   row.text.text    = row.key
   row.text.enabled = false
   row.button.enabled = false
   row.selector.elem_value = {type="space-location",name=row.signal.name}
+
+  -- Sélecteur de position (selon la clé position_type de rosette_code)
+  local position_signal = POSITION_SIGNALS[row.signal.gp_custom_info.puzzle]
+  if position_signal then
+    row.position.elem_value = { type = position_signal.type, name = position_signal.name }
+  end
+
   if persist then get_saved().codes[id] = true end
-  if persist and row.signal.type=="space-location" then
+  if persist and row.signal.gp_custom_info.puzzle=="on_space" then
     ancient_site.build_station(force,row.signal.name,id)
   end
 end
@@ -437,7 +450,7 @@ end
 --- Contenu de l'onglet B.
 local function build_tab_b(parent, state)
   local els = state.elements
-  els.codes = {}                      -- els.codes[id] = { key, signal, text, button, selector }
+  els.codes = {}                      -- els.codes[id] = { key, signal, text, button, selector, position }
   local saved = get_saved()
 
   local body = parent.add { type = "flow", direction = TAB_B_DIRECTION }
@@ -555,14 +568,22 @@ local function build_tab_b(parent, state)
       tags = { gp_action = "code_value", id = id },
     }
 
+    -- Sélecteur de position (verrouillé) : vide tant que le code n'est pas validé,
+    -- puis rempli selon position_type (on_land / on_space)
+    local position = line.add {
+      type = "choose-elem-button", elem_type = "signal", locked = true,
+      tags = { gp_action = "code_position", id = id },
+    }
+
     local row = {
       key = key, signal = to_signal(item.value),
-      text = text, button = button, selector = selector,
+      position_type = item.position_type,
+      text = text, button = button, selector = selector, position = position,
     }
     els.codes[id] = row
 
-    -- Reprise de la sauvegarde
-    if saved.codes[id] then mark_validated(row, id, false) end
+    -- Reprise de la sauvegarde (pas de nouvelle validation : force inutile)
+    if saved.codes[id] then mark_validated(nil, row, id, false) end
   end
 end
 
@@ -600,7 +621,7 @@ function terminal.open(player, entity)
   titlebar.drag_target = frame
   titlebar.add {
     type = "label", style = "frame_title",
-    caption = "Terminal ancien", ignored_by_interaction = true,
+    caption = {"entity-name.gp-ancient-terminal"}, ignored_by_interaction = true,
   }
   local drag = titlebar.add {
     type = "empty-widget", style = "draggable_space_header",
@@ -652,6 +673,7 @@ function terminal.open(player, entity)
     tags = { gp_action = "validate" },
   }
   els.validate.enabled = false
+  els.validate.visible = false
 
   -- ── Corps : 2/3 grille | 1/3 détails ──
   local body = content_a.add { type = "flow", direction = "horizontal" }
@@ -801,9 +823,14 @@ local function on_gui_opened(event)
   local player = game.get_player(event.player_index)
   if not player then return end
   local player_surface = player.physical_surface
-  if player_surface ~= entity.surface then return end
+  if player_surface ~= entity.surface then
+    player.opened=nil 
+    player.print({"gp-error.same_surface"})
+    return 
+  end
   if player.controller_type == defines.controllers.remote then 
     player.opened=nil
+    player.print({"gp-error.not_remote"})
     return 
   end
   if player then terminal.open(player, entity) end

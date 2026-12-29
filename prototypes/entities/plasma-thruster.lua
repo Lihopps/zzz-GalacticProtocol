@@ -24,7 +24,7 @@ data:extend({
         icon = "__zzz-GalacticProtocol__/graphics/icons/thruster.png",
         icon_size = 64,
         subgroup = "space-platform",
-        order = "z-f[thruster]-a",
+        order = "f[thruster]-a",
         place_result = "gp-plasma-thruster",
         stack_size = 1,
         weight = 1000 * kg
@@ -34,6 +34,8 @@ data:extend({
         name = "gp-plasma-thruster",
         flags = { "placeable-neutral", "placeable-player", "player-creation" },
         icon = "__zzz-GalacticProtocol__/graphics/icons/thruster.png",
+        subgroup = "space-platform",
+        order = "f[thruster]-a",
         collision_box = { { -1.7*scale, -2.2*scale }, { 1.7*scale, 2.2*scale } },
         collision_mask = { layers = { item = true, object = true, train = true, is_lower_object = true, is_object = true } },
         selection_box = { { -2*scale, -2.5*scale }, { 2*scale, 5.5*scale } },

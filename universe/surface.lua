@@ -132,7 +132,9 @@ local function populate_property_expression_names(planet_gen, planet, map_gen)
     local property_expression_names = {}
     property_expression_names["elevation"] = gp_noise_elevation_temp.elevation[planet_gen:random(1, 10)]
     property_expression_names["temperature"] = gp_noise_elevation_temp.temperature[planet_gen:random(1, 10)]
-
+    if planet.name=="LOFT" then
+        log(("ici"))
+    end
 
     for name, entity in pairs(map_gen.autoplace_settings.entity.settings) do
         if data.raw.resource[name] then
@@ -166,7 +168,7 @@ local function populate_cliff(planet_gen, map_gen, all)
     local cliff =
     {
         name = cliff_name,
-        control = all.cliff[cliff_name].control or nil,
+        --control = all.cliff[cliff_name].control or nil,
         cliff_elevation_0 = planet_gen:random(10, 80),
         cliff_elevation_interval = math_util.map(planet_gen:random(), 0, 1, 0, 120),
         richness = planet_gen:random() * 2,
@@ -249,13 +251,14 @@ local function map_gen_settings(planet_gen, planet, distance)
     return map_gen
 end
 
-local function magnitude_to_size(magnitude)
-    -- planet 1=3000 tile  [0.7,1.3]  = [3000,9000]    0.1=1000
 
-    local size = 6000 - (1 - magnitude) * 10 * 1000
-    --clamp(400,12000)
-    --return math.floor(math.max(math.min(size, 12000), 400))
-    return math_util.map(magnitude,0.7,1.3,400,5600)
+-- pour les planet magnitude entre 0.7 et 2
+-- pour les lunes 0.7-0.35-1/5=0.15   2+1+1/5=3.2
+-- nauvis a 1 => 3000 tiles
+--[400;6000]
+local function magnitude_to_size(magnitude)
+    local size=math_util.map(magnitude,0.15,3.2,400,6000) --/!\ 1=>1960
+    return math.floor(size)
 end
 
 local function surface_hazards(planet_gen, planet)

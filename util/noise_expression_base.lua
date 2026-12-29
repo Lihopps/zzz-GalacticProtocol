@@ -179,7 +179,7 @@ data:extend{
     local_expressions =
     {
       --R     = "var('control:planet_size:size')",
-      R     = "(min(planet_size,1000)-100)",
+      R     = "300",--"(min(var('control:planet_size:size'),1000)-100)",
 
       -- 2 nombres aléatoires dans [0,1], constants pour une seed donnée
       -- (on change x/y pour obtenir des tirages indépendants)
@@ -195,7 +195,7 @@ data:extend{
     },
 
     -- 1 seulement sur la tile qui contient le point cible
-    expression = "1000*(abs(x - tx) < 0.5) * (abs(y - ty) < 0.5)"
+    expression ="1000*(abs(x - tx) < 0.5) * (abs(y - ty) < 0.5)"
   }
 }
 

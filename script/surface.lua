@@ -54,8 +54,8 @@ local function on_surface_created(event)
 			force="player",
 		}
 		local ordi=surface.create_entity{
-			name="constant-combinator",
-			position={x=1,y=4},
+			name="gp-ancient-terminal",
+			position={x=1,y=5},
 			force="player",
 		}
 		if not dyson then return end
@@ -74,19 +74,19 @@ local function on_surface_created(event)
 					name=name,
 					quality="normal"
 				},
-				min=math.floor(value/2)
+				min=value
 			})
 		end
 		section.filters=filters
         ordi.get_wire_connector(defines.wire_connector_id.circuit_red, true).connect_to(dyson.get_wire_connector(defines.wire_connector_id.circuit_red, true))
-		ordi.get_wire_connector(defines.wire_connector_id.circuit_green, true).connect_to(dyson.get_wire_connector(defines.wire_connector_id.circuit_green, true))
+		--ordi.get_wire_connector(defines.wire_connector_id.circuit_green, true).connect_to(dyson.get_wire_connector(defines.wire_connector_id.circuit_green, true))
 		
 		dyson.set_recipe("gp-coord-1")
 		dyson.recipe_locked=true
 		dyson.destructible=false
 		ordi.destructible=false
 		dyson.temperature=0	
-
+		--ordi.combinator_description={"star.dont_touch"}
 		dyson.set_tooltip_field({
 			id=1,
 			name={"star.relay-position"},

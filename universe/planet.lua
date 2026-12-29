@@ -72,7 +72,7 @@ local function make_solid_planet(planet_gen, star, p_name, p_data)
     planet.name = p_name
     planet.localised_name = p_name
     planet.draw_orbit = true
-    planet.magnitude = planet_gen:random(7, 20) / 10
+    planet.magnitude = planet_gen:random(7, 20) / 10 --0.7 et 2  
     planet.distance = position.distance
     planet.orientation = position.orientation
     planet.label_orientation = position.orientation
@@ -87,8 +87,13 @@ local function make_solid_planet(planet_gen, star, p_name, p_data)
     planet.custom_tooltip_fields={}
     planet = surface.create_surface(planet_gen, planet, planet.surface_properties["solar-power"])
 
+    -- generator.populate_map_gen_settings(planet, {
+    --   pool = gp_planet_pool, gen_planet = planet_gen, used = used,
+    --   star_luminosity = 1, body = "planet",
+    --   required_resources = {},
+    -- })
 
-    planet.custom_tooltip_fields=#planet.custom_tooltip_fields>1 and planet.custom_tooltip_fields or nil
+    planet.custom_tooltip_fields=#planet.custom_tooltip_fields>=1 and planet.custom_tooltip_fields or nil
     
     planet=stg.solid_graphics(planet_gen,planet)
     planet.localised_description=describe.generate(planet)
@@ -126,7 +131,7 @@ function planetCreator.create_moon(star, parent, p_name, orientation)
     moon.custom_tooltip_fields={}
     moon = surface.create_surface(moon_gen, moon, moon.surface_properties["solar-power"])
 
-    moon.custom_tooltip_fields=#moon.custom_tooltip_fields>1 and moon.custom_tooltip_fields or nil
+    moon.custom_tooltip_fields=#moon.custom_tooltip_fields>=1 and moon.custom_tooltip_fields or nil
     
     moon=stg.solid_graphics(moon_gen,moon)
     moon.localised_description=describe.generate(moon)
