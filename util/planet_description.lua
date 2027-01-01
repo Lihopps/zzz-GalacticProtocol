@@ -827,6 +827,11 @@ function describe.generate_space(custom_tooltip_fields,asteroid_spawn_definition
   local asteroid={""}
   if not asteroid_spawn_definitions then return nil end
   for _,definition in pairs(asteroid_spawn_definitions)do
+    if #asteroid>=20 then
+      table.remove(asteroid)
+      table.insert(asteroid,"[virtual-signal=signal-plus]")
+      break
+    end
     local s=data.raw.item[definition.asteroid] and "[item="..definition.asteroid.."]" or "[entity="..definition.asteroid.."]"
     table.insert(asteroid,s)
   end

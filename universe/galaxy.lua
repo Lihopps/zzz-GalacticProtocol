@@ -4,12 +4,44 @@ local backers=require("base.backers")
 local util_math=require("util.math")
 local system=require("universe.system")
 local star=require("universe.star")
+local planet_creator=require("universe.planet")
 local edge_creator=require("universe.edge")
+local describe = require("util.planet_description")
+local int_mod = require("util.integrate_modded")
 
+local base={
+    vulcanus=true,
+    nauvis=true,
+    gleba=true,
+    fulgora=true,
+    aquilo=true,
+}
 
+local function switch_location(gen_switch,proto)
+    if proto.type=="planet" then 
+        planet_creator.switch_vanilla_method(gen_switch,proto,proto.orbit)
+    else
+        log("ici c'est pas une planet ".. proto.name)
+    end
+end
 
 local galaxy={}
 
+function galaxy.integrat_modded(seed)
+    local gen_switch=mwc(seed+seed)
+    --switch des planete et space-location
+    --log(gp_mod_prototypes)
+    for name,proto in pairs(gp_planet_added) do
+        if not base[proto.name] then
+            switch_location(gen_switch,data.raw[proto.type][proto.name])
+        end
+    end
+
+
+
+    --add/change recipe for yson sphere part
+    int_mod.create_catalyseur(gen_switch)
+end
 
 ---Function to generate galaxy
 ---@param seed number 

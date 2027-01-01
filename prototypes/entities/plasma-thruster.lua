@@ -1,6 +1,6 @@
 local hit_effects = require("__base__.prototypes.entity.hit-effects")
 data.raw.fluid["fusion-plasma"].fuel_value = "0.5MJ"
-data.raw.fluid["gp-hydrogen"].fuel_value = "0.25MJ"
+data.raw.fluid["hydrogen"].fuel_value = "0.25MJ"
 local scale=1
 data:extend({
     {
@@ -73,7 +73,7 @@ data:extend({
         },
         oxidizer_fluid_box =
         {
-            filter = "gp-hydrogen",
+            filter = "hydrogen",
             production_type = "input",
             --pipe_covers = pipecoverspictures(),
             draw_only_when_connected = true,

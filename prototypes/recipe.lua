@@ -75,7 +75,7 @@ data:extend({
     energy_required = 5,
     ingredients =
     {
-      { type = "fluid", name = "gp-hydrogen", amount = 50 },
+      { type = "fluid", name = "hydrogen", amount = 50 },
       { type = "fluid", name = "crude-oil",   amount = 100 }
     },
     results =
@@ -102,7 +102,7 @@ data:extend({
     energy_required = 2,
     ingredients =
     {
-      { type = "fluid", name = "gp-hydrogen", amount = 30 },
+      { type = "fluid", name = "hydrogen", amount = 30 },
       { type = "fluid", name = "heavy-oil",   amount = 40 }
     },
     results =
@@ -131,7 +131,7 @@ data:extend({
     energy_required = 2,
     ingredients =
     {
-      { type = "fluid", name = "gp-hydrogen", amount = 30 },
+      { type = "fluid", name = "hydrogen", amount = 30 },
       { type = "fluid", name = "light-oil",   amount = 30 }
     },
     results =
@@ -165,8 +165,8 @@ data:extend({
     },
     results =
     {
-      { type = "fluid", name = "gp-hydrogen", amount = 50 },
-      { type = "fluid", name = "gp-helium",   amount = 10 },
+      { type = "fluid", name = "hydrogen", amount = 50 },
+      { type = "fluid", name = "helium",   amount = 10 },
 
     },
     allow_productivity = true,
@@ -191,8 +191,8 @@ data:extend({
     },
     results =
     {
-      { type = "fluid", name = "gp-hydrogen", amount = 70 },
-      { type = "fluid", name = "gp-helium",   amount = 20 },
+      { type = "fluid", name = "hydrogen", amount = 70 },
+      { type = "fluid", name = "helium",   amount = 20 },
       { type = "fluid", name = "ammonia",     amount = 10 }
     },
     allow_productivity = true,
@@ -213,7 +213,7 @@ data:extend({
     order="e",
     ingredients =
     {
-      { type = "fluid", name = "gp-helium", amount = 20 },
+      { type = "fluid", name = "helium", amount = 20 },
     },
     results = {
       { type = "fluid", name = "gp-helium-liquid", amount = 10 } }
@@ -230,13 +230,13 @@ data:extend({
     order="e",
     ingredients =
     {
-      { type = "fluid", name = "gp-hydrogen",      amount = 50 },
+      { type = "fluid", name = "hydrogen",      amount = 50 },
       { type = "fluid", name = "gp-helium-liquid", amount = 10 },
 
     },
     results = {
       { type = "fluid", name = "gp-hydrogen-slush", amount = 20 },
-      { type = "fluid", name = "gp-helium",    amount = 10 },
+      { type = "fluid", name = "helium",    amount = 10 },
     }
   },
   {
@@ -285,7 +285,7 @@ data:extend({
     },
     results = {
       { type = "fluid", name = "fluoroketone-cold", amount = 40 },
-      { type = "fluid", name = "gp-helium",    amount = 10 },
+      { type = "fluid", name = "helium",    amount = 10 },
     }
   },
   {
@@ -306,7 +306,7 @@ data:extend({
     results = {
       { type = "item",  name = "gp-titan-ore", amount = 3 },
       { type = "item",  name = "stone",        amount = 2 },
-      { type = "fluid", name = "gp-helium",    amount = 5,  ignored_by_productivity = 5 },
+      { type = "fluid", name = "helium",    amount = 5,  ignored_by_productivity = 5 },
     }
   },
   {
@@ -333,7 +333,7 @@ data:extend({
     ingredients =
     {
       { type = "item",  name = "gp-titanium-plate", amount = 5 },
-      { type = "fluid", name = "gp-hydrogen",       amount = 100 },
+      { type = "fluid", name = "hydrogen",       amount = 100 },
 
     },
     results = {
@@ -358,7 +358,7 @@ data:extend({
     },
     results = {
       { type = "item",  name = "gp-titanium-hybride", amount = 10 },
-      { type = "fluid", name = "gp-hydrogen",         amount = 5, ignored_by_productivity = 5 },
+      { type = "fluid", name = "hydrogen",         amount = 5, ignored_by_productivity = 5 },
     }
   },
   {
@@ -431,7 +431,7 @@ data:extend({
     },
     results = {
       { type = "item",  name = "gp-dyson-structure", amount = 1 },
-      { type = "fluid", name = "gp-hydrogen",        amount = 25, ignored_by_productivity = 50 },
+      { type = "fluid", name = "hydrogen",        amount = 25, ignored_by_productivity = 50 },
       { type = "item",  name = "gp-titanium-slag",   amount = 2 },
     }
   },
@@ -510,7 +510,7 @@ data:extend({
     results = {
       { type = "item",  name = "gp-crystal-wafer", amount = 2 },
       { type = "item",  name = "gp-crystal-dust",  amount = 1 },
-      { type = "fluid", name = "gp-helium",   amount = 10, ignored_by_productivity = 10 },
+      { type = "fluid", name = "helium",   amount = 10, ignored_by_productivity = 10 },
       { type = "fluid", name = "fluoroketone-hot", amount = 5,  ignored_by_productivity = 5 },
     }
   },
@@ -547,7 +547,7 @@ data:extend({
     },
     results = {
       { type = "item",  name = "gp-photon-lattice", amount = 1 },
-      { type = "fluid", name = "gp-helium",    amount = 10, ignored_by_productivity = 10 },
+      { type = "fluid", name = "helium",    amount = 10, ignored_by_productivity = 10 },
     }
   },
   {
@@ -609,7 +609,7 @@ data:extend({
     },
     results = {
       { type = "item",  name = "gp-energy-absorber", amount = 3 },
-      { type = "fluid", name = "gp-helium",     amount = 5, ignored_by_productivity = 5 },
+      { type = "fluid", name = "helium",     amount = 5, ignored_by_productivity = 5 },
     }
   },
   {
@@ -845,7 +845,7 @@ data:extend({
     {
       { type = "item", name = "gp-titan-ore",       amount = 10 },
       { type = "item", name = "calcite",            amount = 2 },
-      { type = "item", name = "gp-hydrogen-barrel", amount = 1 },
+      { type = "item", name = "hydrogen-barrel", amount = 1 },
     },
     results = {
       { type = "item", name = "gp-titanium-plate", amount = 8 },

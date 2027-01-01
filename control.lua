@@ -1,6 +1,7 @@
 local handler = require("__core__.lualib.event_handler")
 
 handler.add_libraries({
+	require("script.freeplay"),
 	require("script.main"),
 	require("script.cargo"),
 	require("script.entity"),

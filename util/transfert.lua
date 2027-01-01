@@ -1,5 +1,6 @@
 require("prototypes.puzzle")
 --- transfert from data stage to control stage
+local collector=require("util.collector")
 
 local hazard_surfaces={
   ["platform"] = {"no_oxygen", "cold"},
@@ -59,7 +60,7 @@ local gp_data = {
   gp_star_graphics = gp_star_graphics,
   gp_star_list=gp_star_list,
   gp_dyson_site=gp_dyson_site,
-  gp_uranium_item=gp_uranium_item,
+  --gp_uranium_item=gp_uranium_item,
   star_recipe=star_recipe,
   star_ingredient=star_ingredient,
   connections = connections,
@@ -72,6 +73,9 @@ data:extend({
     name = "gp_data"
   }
 })
+
+gp_radioactive_items=collector.collect_radioactive_items(gp_radioactive_items)
+gp_radioactive_resources=collector.collect_radioactive_resources(gp_radioactive_resources)
 
 data:extend{{
   type = "mod-data",

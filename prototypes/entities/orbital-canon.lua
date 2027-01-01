@@ -30,6 +30,12 @@ for item, projectile in pairs(C.SHELL_PROJECTILES) do
         })
       end
     end
+  elseif data.raw.ammo[item].icon then
+    table.insert(icons,{
+        icon= data.raw.ammo[item].icon,
+        scale=data.raw.ammo[item].scale or 0.5,
+        shift={10,5}
+    })
   elseif data.raw.item[item].icon then
     table.insert(icons,{
         icon= data.raw.item[item].icon,

@@ -141,7 +141,12 @@ local function discover_stellar_object(pod)
                 --if not storage.mod_data.connections[space_location]["GP-CARRYING"] then storage.mod_data.data.connections[space_location]["GP-CARRYING"]=0 end
                 storage.mod_data.connections[space_location]["GP-CARRYING"] = (storage.mod_data.connections[space_location]["GP-CARRYING"] or 0) +
                     0.025
-                game.print("satellite can't find anything, but there are ".. #possible_discovery.." to discover")
+                local t=0
+                for name,_ in pairs(possible_discovery) do
+                    t=t+1
+                end
+                game.print("satellite can't find anything, but there are ".. (t-1).." to discover")
+                return
             end
         end
     end

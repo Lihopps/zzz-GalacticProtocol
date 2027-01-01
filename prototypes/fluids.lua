@@ -14,7 +14,7 @@ data:extend({
     },
     {
         type = "fluid",
-        name = "gp-hydrogen",
+        name = "hydrogen",
         subgroup = "fluid",
         default_temperature = 25,
         base_color = { 211, 211, 211 },
@@ -25,7 +25,7 @@ data:extend({
     },
      {
         type = "fluid",
-        name = "gp-helium",
+        name = "helium",
         subgroup = "fluid",
         default_temperature = 25,
         base_color = { 255, 184, 112 },

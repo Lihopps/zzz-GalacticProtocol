@@ -6,7 +6,7 @@ local function create_trigger(object)
     return research_trigger
 end
 
-local function update_del(technology)
+local function update_del(technology,loc)
     local prere = table.deepcopy(technology.prerequisites)
     for _, tech in pairs(data.raw["technology"]) do
         if tech.prerequisites then
@@ -22,7 +22,17 @@ local function update_del(technology)
             end
         end
     end
-    data.raw["technology"][technology.name]=nil
+    data.raw["technology"][technology.name].localised_description="keeped for mod"
+    if not loc then return end
+    for name,tips in pairs(data.raw["tips-and-tricks-item"]) do
+        if tips.trigger then
+            if tips.trigger.type=="research" then
+                if tips.trigger.technology==technology.name then
+                    tips.trigger.technology= "planet-discovery-" .. loc
+                end
+            end
+        end
+    end
 end
 
 local function define_icon(recipe)
@@ -35,11 +45,11 @@ local function define_icon(recipe)
         }
     end
     local result = recipe.main_product or recipe.results[1].name
-    result = data.raw.item[result] or data.raw.fluid[result]
-    if result.icons then return result.icons end
+    local result2 = data.raw.item[result] or data.raw.fluid[result] or data.raw["item-with-entity-data"][result]
+    if result2.icons then return result2.icons end
     return {
         {
-            icon = result.icon
+            icon = result2.icon
         }
     }
 end
@@ -56,7 +66,7 @@ local function update_copy_icon(original_technology)
             technology.description=nil
             technology.localised_description=nil
             local f_item=data.raw["recipe"][effect.recipe]["results"][1].name
-            local proto=data.raw.item[f_item] or data.raw.fluid[f_item]
+            local proto=data.raw.item[f_item] or data.raw.fluid[f_item] or data.raw["item-with-entity-data"][f_item]
             technology.localised_name={"?",{"recipe-name."..effect.recipe},{"item-name."..proto.name},{"entity-name."..proto.name},{"fluid-name."..proto.name}} 
             break
         end
@@ -132,11 +142,12 @@ function dvg.rework()
     for name, technology in pairs(data.raw["technology"]) do
         if technology.effects and not technology.gp_tech then
             local del = false
+            local loc=nil
             for i = #technology.effects, 1, -1 do
                 if technology.effects[i].type == "unlock-space-location" then
                     table.insert(temp_loc, technology.effects[i].space_location)
+                    loc=table.deepcopy(technology.effects[i].space_location)
                     table.remove(technology.effects, i)
-
                     del = true
                     --effect=nil
                 elseif technology.effects[i].type == "unlock-travel-to-space-platforms" then
@@ -146,7 +157,7 @@ function dvg.rework()
             if del then
                 if #technology.effects == 0 then
                     --aucun effet on delete et on mets les precedant et antécedant
-                    update_del(technology)
+                    update_del(technology,loc)
                 else
                     -- on met a jour l'icon (on duplique et on update)
                     update_copy_icon(technology)

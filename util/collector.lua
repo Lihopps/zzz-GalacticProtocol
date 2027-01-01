@@ -3,6 +3,16 @@
 
 local collector = {}
 
+local function contains_filter(str, filters)
+    str = string.lower(str)
+    for _, filter in pairs(filters) do
+        if str:find(filter, 1, true) then
+            return true
+        end
+    end
+    return false
+end
+
 -- un élément est retenu si :
 --   dmin ~= dmax : dmin <= A <= dmax
 --   dmin == dmax : |A - dmin| <= B
@@ -149,7 +159,7 @@ function collector.collect_autoplace_by_distance(exclude,custom_list)
                 local tile = data.raw.tile[name]
                 if tile then
                     local layers = tile.collision_mask and tile.collision_mask.layers
-                    local group = (layers and layers.water_tile) and collecte.tile.fluid or collecte.tile.land
+                    local group = tile.fluid and collecte.tile.fluid or collecte.tile.land --(layers and layers.water_tile) and collecte.tile.fluid or collecte.tile.land
                     add(group, name, d,tile.fluid)
                     collecte.data.max=collecte.data.max<d and d or collecte.data.max
                     collecte.data.min=collecte.data.min>d and d or collecte.data.min
@@ -191,6 +201,31 @@ function collector.add(collecte,group,name,dmin,dmax,n,force,control)
     local object={dmin=dmin,dmax=dmax,n=n,force=force,control=control}
     collecte[group][name]=object
     return collecte
+end
+
+local radioactive_filter={"radioactive", "radioactif","uranium"}
+
+function collector.collect_radioactive_items(radioactive_items)
+    for name,_ in pairs(data.raw.item) do
+        if contains_filter(name, radioactive_filter) then
+            table.insert(radioactive_items,name)
+        end
+    end
+    for name,_ in pairs(data.raw["item-with-entity-data"])do
+        if contains_filter(name, radioactive_filter) then
+            table.insert(radioactive_items,name)
+        end
+    end
+    return radioactive_items
+end
+
+function collector.collect_radioactive_resources(radioactive_res)
+    for name,_ in pairs(data.raw["resource"])do
+        if contains_filter(name, radioactive_filter) then
+            table.insert(radioactive_res,name)
+        end
+    end
+    return radioactive_res
 end
 
 return collector

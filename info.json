@@ -7,7 +7,14 @@
 		"base >= 2.1.0",
 		"space-age>=2.1.0",
 		"0-GPWrapper >= 0.0.1",
-		"visible-planets >= 1.8.2"
+		"visible-planets >= 1.8.2",
+		"(?) maraxsis >=1.43.2",
+		"(?) lignumis >=2.14.0",
+		"(?) Paracelsin >=1.13.6",
+		"(?) planet-dps >=0.6.1",
+		"(?) linox >=1.9.2",
+		"(?) planet-krypton >=2.0.1",
+		"(?) vitrea >=1.2.1"
 	],
 	"description": "Wrapper",
 	"factorio_version": "2.1"

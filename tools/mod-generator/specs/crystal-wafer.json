@@ -1,0 +1,66 @@
+{
+  "rotate": [
+    -9,
+    -170,
+    8
+  ],
+  "bevel": 0.02,
+  "parts": [
+    {
+      "prim": "cylinder",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.8,
+        1.8,
+        0.12
+      ],
+      "mat": "crystal",
+      "color": "#c9a23c",
+      "emit": 0.3,
+      "params": {
+        "segments": 48
+      }
+    },
+    {
+      "prim": "box",
+      "pos": [
+        0,
+        0,
+        0.07
+      ],
+      "scale": [
+        1.4,
+        1.4,
+        0.04
+      ],
+      "mat": "metal",
+      "color": "#7f86b8",
+      "array": {
+        "count": 1,
+        "offset": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "type": "item",
+  "meta": {
+    "description": "a crystal wafer",
+    "context": "",
+    "detail": "1-3",
+    "prompt": "Item: crystal-wafer\nKind: an inventory item\nDescription: a crystal wafer\nDetail level: MINIMAL, use only 1 to 3 parts: one bold, simple, recognizable shape. This overrides every rule asking for secondary details, bases or many parts.\nReturn the JSON spec.",
+    "guide": "v6",
+    "files": [
+      {
+        "name": "imagesw.jpg",
+        "kind": "image"
+      }
+    ]
+  }
+}

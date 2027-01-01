@@ -317,4 +317,34 @@ function util_math.all_prerequisite(tech)
   return true
 end
 
+function util_math.get_random_name(gen_switch,proto)
+    local names = {}
+    for name,_ in pairs(data.raw.planet) do
+        names[#names+1]=name
+    end
+    gen_switch:shuffle(names)
+
+    local final_name=""
+    for i=1,50 do
+        final_name=names[gen_switch:random(1,#names)]
+        if gp_planet_added[final_name] then 
+            goto bas
+        end
+        local distance=data.raw.planet[final_name].distance
+        if proto.distance >= distance - 10 and proto.distance <= distance + 10 then
+            break
+        end
+
+        ::bas::
+    end
+    
+    
+    if gp_planet_added[final_name] then 
+        return get_random_name(gen_switch)
+    else
+        return final_name
+    end
+    
+end
+
 return util_math

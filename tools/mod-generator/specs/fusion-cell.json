@@ -1,0 +1,102 @@
+{
+  "rotate": [
+    0,
+    0,
+    0
+  ],
+  "bevel": 0.02,
+  "parts": [
+    {
+      "prim": "cylinder",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        1.15
+      ],
+      "mat": "energy",
+      "color": "#4cc9f0",
+      "emit": 3.0
+    },
+    {
+      "prim": "cylinder",
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        1.2
+      ],
+      "mat": "glass",
+      "color": "#a8e0ff"
+    },
+    {
+      "prim": "cylinder",
+      "pos": [
+        0,
+        0,
+        0.68
+      ],
+      "scale": [
+        0.88,
+        0.88,
+        0.16
+      ],
+      "mat": "metal",
+      "color": "#7a7f87"
+    },
+    {
+      "prim": "cylinder",
+      "pos": [
+        0,
+        0,
+        -0.68
+      ],
+      "scale": [
+        0.88,
+        0.88,
+        0.16
+      ],
+      "mat": "metal",
+      "color": "#7a7f87"
+    },
+    {
+      "prim": "box",
+      "pos": [
+        0.42,
+        0,
+        0
+      ],
+      "scale": [
+        0.06,
+        0.1,
+        1.2
+      ],
+      "mat": "dark_metal",
+      "color": "#3b4047",
+      "radial": 4
+    },
+    {
+      "prim": "cylinder",
+      "pos": [
+        0,
+        0,
+        0.82
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.12
+      ],
+      "mat": "dark_metal",
+      "color": "#3b4047"
+    }
+  ]
+}

@@ -42,10 +42,16 @@ techno.rework()
 
 --generate galaxy from seed
 gp_planet_added["nauvis"]=table.deepcopy(data.raw.planet["nauvis"]) -- ajout a la main car le wrapper est forcement chargé aprés base
+log("start universe genrating "..seed)
 util_galaxy.generate_galaxy(seed)
+--on fait ici le switch avec les planet moded
+log("start switching")
+util_galaxy.integrat_modded(seed)
+log("finish switching")
+
 edge_creator.finalize_edge()
 surface.planet_size()
-
+log("finish universe")
 
 require("base.final-fixes")
 

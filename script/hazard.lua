@@ -207,7 +207,7 @@ local function process_player(player)
   end
 
   -- Radioactivité
-  if hz.radioactive and not eq[EQUIP.radioactive] then
+  if not eq[EQUIP.radioactive] then
     local dps = 0
     if near_radioactive_resource(character) then
       dps = dps + CFG.radioactive_resource_dps

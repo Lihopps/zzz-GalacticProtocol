@@ -323,6 +323,8 @@ end
 --ici fonction pour le spanw sur les rosettes
 for _, dt in pairs(gp_puzzle.rosette_code) do
     if dt.value.gp_custom_info.puzzle == "on_land" then
+        data.raw.planet[dt.value.name].map_gen_settings.autoplace_settings.entity=data.raw.planet[dt.value.name].map_gen_settings.autoplace_settings.entity or {settings={},treat_missing_as_default=false}
+        data.raw.planet[dt.value.name].map_gen_settings.property_expression_names=data.raw.planet[dt.value.name].map_gen_settings.property_expression_names or {}
         if not data.raw.planet[dt.value.name].entities_require_heating then
             data.raw.planet[dt.value.name].map_gen_settings.autoplace_settings.entity.settings["gp_ancient_crash_site"] = {}
             data.raw.planet[dt.value.name].map_gen_settings.property_expression_names["entity:gp_ancient_crash_site:probability"]="gp_ancient_crash_site"

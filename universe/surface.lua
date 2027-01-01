@@ -288,11 +288,8 @@ local function surface_hazards(planet_gen, planet)
     return planet_hazard
 end
 
-
-local surface = {}
-function surface.create_surface(planet_gen, planet, solar_surface)
-    planet.entities_require_heating  = (solar_surface < 40) and true or false
-    planet.surface_properties        = {
+local function surface_property(planet,planet_gen,solar_surface)
+    local properties ={
         gravity = planet.magnitude * 10, --1 = 10m/s
         pressure = math_util.map(planet_gen:random(), 0, 1, 100, 4500),
         ["magnetic-field"] = math_util.map(planet_gen:random(), 0, 1, 0, 100),
@@ -300,6 +297,22 @@ function surface.create_surface(planet_gen, planet, solar_surface)
         ["solar-power"] = solar_surface,
         ["day-night-cycle"] = math_util.map(planet_gen:random(), 0, 1, 60 * 60, 60 * 60 * 10)
     }
+    for name,property in pairs(gp_surface_property) do
+        if not properties[name] then
+            local delta=(property.max-property.min)*10/100
+            local value=math_util.map(planet_gen:random(), 0, 1, property.min-delta, property.max+delta)
+            value=math_util.clamp(value,0,math.huge)
+            properties[name]=value
+        end
+    end
+    return properties
+end
+
+local surface = {}
+function surface.create_surface(planet_gen, planet, solar_surface)
+    planet.entities_require_heating  = (solar_surface < 40) and true or false
+    planet.surface_properties        = surface_property(planet,planet_gen,solar_surface)
+
     planet.lightning_properties      = planet.surface_properties["magnetic-field"] > 90 and
         make_lightning_properties(planet, planet_gen) or nil
 
@@ -349,8 +362,10 @@ function surface.planet_size()
 
         map_settings.autoplace_settings.tile.settings["out-of-map"] = {}
         map_settings.autoplace_settings.tile.settings["gp-empty-space"] = {}
-        local planet_scale = planet.force_scale or magnitude_to_size(planet.magnitude)
+       
+        local planet_scale = planet.force_scale or magnitude_to_size(planet.magnitude or 1)
         --map_settings.property_expression_names["planet_size"] = planet_scale
+        if not map_settings.autoplace_controls then map_settings.autoplace_controls={} end
         map_settings.autoplace_controls["planet_size"] = { size = planet_scale }
         if not planet.custom_tooltip_fields then planet.custom_tooltip_fields = {} end
         if not planet.force_scale then

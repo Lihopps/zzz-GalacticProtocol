@@ -1,0 +1,199 @@
+{
+  "rotate": [
+    0,
+    0,
+    0
+  ],
+  "bevel": 0.02,
+  "parts": [
+    {
+      "prim": "box",
+      "pos": [
+        0,
+        0,
+        -0.6
+      ],
+      "scale": [
+        1.7,
+        1.5,
+        0.14
+      ],
+      "mat": "dark_metal",
+      "color": "#4a5058"
+    },
+    {
+      "prim": "box",
+      "pos": [
+        0,
+        0,
+        -0.4
+      ],
+      "scale": [
+        1.5,
+        1.3,
+        0.12
+      ],
+      "mat": "metal",
+      "color": "#a7adb3"
+    },
+    {
+      "prim": "box",
+      "pos": [
+        -0.5,
+        0,
+        0.05
+      ],
+      "scale": [
+        0.07,
+        1.2,
+        0.9
+      ],
+      "mat": "dark_metal",
+      "color": "#2d3036",
+      "array": {
+        "count": 9,
+        "offset": [
+          0.16,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "prim": "box",
+      "pos": [
+        -0.64,
+        0,
+        0.05
+      ],
+      "scale": [
+        0.07,
+        1.2,
+        0.9
+      ],
+      "mat": "dark_metal",
+      "color": "#2d3036"
+    },
+    {
+      "prim": "box",
+      "pos": [
+        -0.78,
+        0,
+        0
+      ],
+      "scale": [
+        0.1,
+        1.3,
+        1
+      ],
+      "mat": "metal",
+      "color": "#b4bac0"
+    },
+    {
+      "prim": "box",
+      "pos": [
+        0.78,
+        0,
+        0
+      ],
+      "scale": [
+        0.1,
+        1.3,
+        1
+      ],
+      "mat": "metal",
+      "color": "#b4bac0"
+    },
+    {
+      "prim": "box",
+      "pos": [
+        0,
+        0,
+        0.55
+      ],
+      "scale": [
+        1.5,
+        0.1,
+        0.1
+      ],
+      "mat": "metal",
+      "color": "#8e959c"
+    },
+    {
+      "prim": "box",
+      "pos": [
+        0,
+        0.6,
+        0.55
+      ],
+      "scale": [
+        1.5,
+        0.1,
+        0.1
+      ],
+      "mat": "metal",
+      "color": "#8e959c"
+    },
+    {
+      "prim": "cylinder",
+      "pos": [
+        0.6,
+        -0.6,
+        -0.5
+      ],
+      "scale": [
+        0.14,
+        0.14,
+        0.22
+      ],
+      "mat": "metal",
+      "color": "#b08d57",
+      "radial": 1
+    },
+    {
+      "prim": "cylinder",
+      "pos": [
+        -0.6,
+        -0.6,
+        -0.5
+      ],
+      "scale": [
+        0.14,
+        0.14,
+        0.22
+      ],
+      "mat": "metal",
+      "color": "#b08d57"
+    },
+    {
+      "prim": "sphere",
+      "pos": [
+        0.78,
+        -0.68,
+        0.4
+      ],
+      "scale": [
+        0.12,
+        0.12,
+        0.12
+      ],
+      "mat": "energy",
+      "color": "#ff9a3c",
+      "emit": 1.5
+    }
+  ],
+  "type": "item",
+  "meta": {
+    "description": "a simple radiator fin",
+    "context": "",
+    "detail": "8-12",
+    "prompt": "Item: radiator-fin\nKind: an inventory item\nDescription: a simple radiator fin\nDetail level: aim for 8-12 parts, with rich secondary details.\nReturn the JSON spec.",
+    "guide": "v6",
+    "files": [
+      {
+        "name": "images.jpg",
+        "kind": "image"
+      }
+    ]
+  }
+}

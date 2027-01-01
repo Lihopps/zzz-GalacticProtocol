@@ -54,6 +54,7 @@ local function make_gazeous_planet(planet_gen, star, p_name, p_data)
     planet=stg.gazeous_graphics(planet_gen,planet)
     planet.custom_tooltip_fields=describe.generate_space(planet.custom_tooltip_fields,planet.asteroid_spawn_definitions)
     gp_validation.giant_gas=true
+    
     return planet
 end
 
@@ -98,6 +99,9 @@ local function make_solid_planet(planet_gen, star, p_name, p_data)
     planet=stg.solid_graphics(planet_gen,planet)
     planet.localised_description=describe.generate(planet)
     planet.custom_tooltip_fields=describe.generate_space(planet.custom_tooltip_fields,planet.asteroid_spawn_definitions)
+    if planet.name=="JaroslavPialek" then
+        log("ici")
+    end
     return planet
 end
 
@@ -114,7 +118,7 @@ function planetCreator.create_moon(star, parent, p_name, orientation)
     moon.platform_surface_render_parameters.platform_backdrop=nil
 
     moon.name = p_name
-    moon.localised_name = "(Moon) " .. p_name
+    moon.localised_name = {"",{"star.moon"},p_name}
     moon.draw_orbit = false
     moon.magnitude = parent.magnitude/2 + ((-1)^moon_gen:random(1,2))*(moon_gen:random()/5)
     moon.distance = moon.magnitude + parent.magnitude + 0.05
@@ -175,5 +179,61 @@ function planetCreator.generate(system_gen, star, p_name, p_data)
         return make_solid_planet(planet_gen, star, p_name, p_data)
     end
 end
+
+function planetCreator.switch_vanilla_method(gen_switch,proto,planet_lib)
+    if proto.hidden then return end
+    
+    --on supprime les connections au proto
+    for name,connection in pairs(data.raw["space-connection"]) do
+        if connection.from==proto.name or connection.to==proto.name then
+            data.raw["space-connection"][name]=nil
+        end
+    end
+
+    --on switch
+    local source=data.raw.planet[util_math.get_random_name(gen_switch,proto)]
+    proto.orbit=nil
+    proto.distance=source.distance
+    proto.orientation=source.orientation
+    proto.subgroup=source.subgroup
+    proto.order=source.order
+    proto.origin=source.origin
+    proto.label_orientation=source.label_orientation
+    proto.auto_save_on_first_trip=false
+    proto.solar_power_in_space = source.solar_power_in_space
+    proto.surface_properties["solar-power"] = source.surface_properties["solar-power"]
+    proto.asteroid_spawn_influence = 0
+    if not proto.custom_tooltip_fields then proto.custom_tooltip_fields={} end
+    proto.custom_tooltip_fields=#proto.custom_tooltip_fields>=1 and proto.custom_tooltip_fields or {}
+    proto.custom_tooltip_fields=describe.generate_space(proto.custom_tooltip_fields,proto.asteroid_spawn_definitions)
+    if source.is_moon then
+        proto.localised_name={"",{"star.moon"},{"?",{"planet-name."..proto.name},{"space-location-name."..proto.name},proto.name}}
+        proto.draw_orbit=false
+        proto.parent_distance=source.parent_distance
+    end
+
+    --on gere les space connections
+    for name,connection in pairs(data.raw["space-connection"]) do
+        if connection.from==source.name then
+            local con=table.deepcopy(connection)
+            con.from=proto.name
+            con.name=proto.name.."-"..con.to
+            data:extend({con})
+            data.raw["space-connection"][name]=nil
+        end
+        if connection.to==source.name then
+            local con=table.deepcopy(connection)
+            con.to=proto.name
+            con.name=con.from.."-"..proto.name
+            data:extend({con})
+            data.raw["space-connection"][name]=nil
+        end
+    end
+
+    --on supprime les lien a l'ancien
+    data.raw["technology"]["planet-discovery-" .. source.name]=nil
+    data.raw.planet[source.name]=nil
+end
+
 
 return planetCreator
